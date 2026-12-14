@@ -1,11 +1,11 @@
 ---
-name: codex-lyrics
-description: "Show or hide the Codex Lyrics overlay on Windows, set the number of visible chats, and change the interface language."
+name: codex-pulse
+description: "Show or hide the Codex Pulse overlay on Windows, set the number of visible chats, and change the interface language."
 ---
 
-# Codex Lyrics
+# Codex Pulse
 
-Respond in the user's language. For questions about behavior or setup, explain the relevant steps without launching the overlay. For a control request, resolve `CodexLyrics.exe` two directories above the installed directory containing this SKILL.md. Use the absolute path and PowerShell `Start-Process`.
+Respond in the user's language. For questions about behavior or setup, explain the relevant steps without launching the overlay. For a control request, resolve `CodexPulse.exe` two directories above the installed directory containing this SKILL.md. Use the absolute path and PowerShell `Start-Process`.
 
 | Request | Arguments |
 | --- | --- |
@@ -17,7 +17,7 @@ Respond in the user's language. For questions about behavior or setup, explain t
 | Minimize to the tray | `--hide` |
 | Quit | `--exit` |
 
-Use only the listed arguments. Pass a validated number or language code as a separate argument. Never pass free-form user text. Show the window when requested and use hidden startup for background controls. The executable forwards commands to the running instance. Do not wait for the overlay to exit after launching. Verify with `Get-Process -Name CodexLyrics`, allowing a moment for shutdown when quitting. Report any specific launch error. There is no need to read chat contents.
+Use only the listed arguments. Pass a validated number or language code as a separate argument. Never pass free-form user text. Show the window when requested and use hidden startup for background controls. The executable forwards commands to the running instance. Do not wait for the overlay to exit after launching. Verify with `Get-Process -Name CodexPulse`, allowing a moment for shutdown when quitting. Report any specific launch error. There is no need to read chat contents.
 
 ## Language codes and examples
 

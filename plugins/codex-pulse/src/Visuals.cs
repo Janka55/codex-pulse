@@ -205,7 +205,7 @@ namespace CodexFloat
                 shift.BeginAnimation(TranslateTransform.XProperty,sweep);
             };
         }
-        FrameworkElement Lyric(Entry e)
+        FrameworkElement ActivityLine(Entry e)
         {
             string content=Preview.SingleLine(e.Edit==null?DetailOf(e):e.Edit.Label);
             var line=Text(content,14,e.Disconnected?AlertInk:SystemParameters.HighContrast?Ink:Dim);
@@ -239,7 +239,7 @@ namespace CodexFloat
             } else {
                 var lines=new StackPanel {VerticalAlignment=VerticalAlignment.Center};
                 lines.Children.Add(header);
-                lines.Children.Add(Lyric(entry));
+                lines.Children.Add(ActivityLine(entry));
                 Put(body,1,lines,10);
             }
             var box=new Border {Child=body,Height=44,Padding=new Thickness(13,0,16,0),DataContext=entry,Cursor=Cursors.Hand,

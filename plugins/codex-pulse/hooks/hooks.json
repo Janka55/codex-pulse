@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "true",
-            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\CodexLyrics.exe\" --permission",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\CodexPulse.exe\" --permission",
             "timeout": 3
           }
         ]

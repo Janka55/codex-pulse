@@ -39,7 +39,7 @@ namespace CodexFloat
         double startWidth,resizeLimit;
         bool dragging;
         Entry pressedEntry;
-        static string Caption {get{return "Codex Lyrics · "+Loc.T("Chat activity");}}
+        static string Caption {get{return "Codex Pulse · "+Loc.T("Chat activity");}}
         public Overlay(Options o,Feed f)
         {
             options=o;feed=f;
@@ -247,7 +247,7 @@ namespace CodexFloat
             if(alert>=0) pager.Step(alert/pager.Size);
             items=next;
             activeFeed=items.Any(x=>x.State==Kind.Active || x.State==Kind.Retry || x.State==Kind.Waiting || x.State==Kind.Approval || x.State==Kind.Blocked);
-            if(tray!=null && (changed || tray.Text==Caption)) tray.Text="Codex Lyrics · "+Loc.T("Activity · {0}",items.Count);
+            if(tray!=null && (changed || tray.Text==Caption)) tray.Text="Codex Pulse · "+Loc.T("Activity · {0}",items.Count);
             if(feed==null || IsVisible || menu!=null) Paint(changed);
             if((items.Count>0||error!=null) && !manualHide && !IsVisible && feed!=null) Show();
         }
@@ -318,7 +318,7 @@ namespace CodexFloat
         {
             if(!Loc.Apply(options.Language,Theme.Locale)) return;
             Title=Caption;
-            if(tray!=null) tray.Text="Codex Lyrics · "+Loc.T("Activity · {0}",items.Count);
+            if(tray!=null) tray.Text="Codex Pulse · "+Loc.T("Activity · {0}",items.Count);
             if(error!=null) error=Loc.T("Can’t read chats. Retrying");
             fingerprint=null;refreshTime=0;
             Paint(false);
@@ -345,7 +345,7 @@ namespace CodexFloat
             if(uri==null) return;
             try {Process.Start(new ProcessStartInfo(uri) {UseShellExecute=true});}
             catch(Exception) {
-                if(tray!=null) tray.ShowBalloonTip(2600,"Codex Lyrics",Loc.T("Couldn’t open the link. Find the chat in the desktop app."),Forms.ToolTipIcon.Warning);
+                if(tray!=null) tray.ShowBalloonTip(2600,"Codex Pulse",Loc.T("Couldn’t open the link. Find the chat in the desktop app."),Forms.ToolTipIcon.Warning);
             }
         }
 

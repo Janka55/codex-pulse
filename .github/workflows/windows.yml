@@ -27,7 +27,7 @@ jobs:
         with:
           name: windows-x64
           path: |
-            dist/CodexLyrics-Windows-x64*.zip
+            dist/CodexPulse-Windows-x64*.zip
             dist/SHA256SUMS.txt
             dist/release.md
           if-no-files-found: error
@@ -48,6 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" CodexLyrics-Windows-x64*.zip SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Codex Lyrics $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" CodexPulse-Windows-x64*.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Codex Pulse $GITHUB_REF_NAME" \
             --notes-file release.md

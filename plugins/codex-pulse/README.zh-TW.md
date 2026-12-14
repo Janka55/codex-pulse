@@ -1,4 +1,4 @@
-# Codex Lyrics · 使用手冊
+# Codex Pulse · 使用手冊
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
@@ -6,14 +6,14 @@
 
 ## 安裝與控制
 
-將 Windows ZIP 完整解壓縮到固定資料夾。若從原始碼安裝，請先在此執行 `.\Build.ps1`。可直接開啟 `CodexLyrics.exe`，或在含有 `.agents` 和 `plugins` 的資料夾中開啟 PowerShell 並執行以下指令。
+將 Windows ZIP 完整解壓縮到固定資料夾。若從原始碼安裝，請先在此執行 `.\Build.ps1`。可直接開啟 `CodexPulse.exe`，或在含有 `.agents` 和 `plugins` 的資料夾中開啟 PowerShell 並執行以下指令。
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
-在 Codex 新對話中選取 Codex Lyrics，試試以下指令。
+在 Codex 新對話中選取 Codex Pulse，試試以下指令。
 
 - 開啟 Codex 對話浮窗
 - 將浮窗設為最多同時顯示 3 則對話
@@ -44,20 +44,20 @@ codex plugin add codex-lyrics@lyrics-local
 在外掛資料夾中分別執行以下範例。重複啟動可控制正在執行的浮窗。
 
 ```powershell
-.\CodexLyrics.exe --show
-.\CodexLyrics.exe --rows 3
-.\CodexLyrics.exe --language zh-TW
-.\CodexLyrics.exe --language auto
-.\CodexLyrics.exe --next
-.\CodexLyrics.exe --hide
-.\CodexLyrics.exe --exit
+.\CodexPulse.exe --show
+.\CodexPulse.exe --rows 3
+.\CodexPulse.exe --language zh-TW
+.\CodexPulse.exe --language auto
+.\CodexPulse.exe --next
+.\CodexPulse.exe --hide
+.\CodexPulse.exe --exit
 ```
 
 若使用 Microsoft Store 版 Codex，執行 `.\FollowCodex.ps1` 可為目前使用者建立排程工作。移動或移除前先執行 `.\FollowCodex.ps1 -Disable`。結束浮窗後，若曾註冊外掛，再執行下列指令。第二行會移除專用本機市集。
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
 ## 技術細節
@@ -68,7 +68,7 @@ Codex 可能變更本機資料格式。浮窗會監聽資料庫變更，執行�
 - `config.toml` → `desktop.localeOverride`
 - `state_*.sqlite`, `thread_history_*.sqlite`, `logs_*.sqlite`
 - `thread_turns.duration_ms`
-- `%LOCALAPPDATA%\CodexLyrics`
+- `%LOCALAPPDATA%\CodexPulse`
 
 ```powershell
 .\Build.ps1

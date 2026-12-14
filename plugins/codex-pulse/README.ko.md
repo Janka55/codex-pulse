@@ -1,4 +1,4 @@
-# Codex Lyrics · 사용 안내
+# Codex Pulse · 사용 안내
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Русский](README.ru.md)
 
@@ -6,14 +6,14 @@ ZIP 언어는 플러그인 목록의 설명과 추천 문구에 적용됩니다.
 
 ## 설치와 실행
 
-Windows ZIP을 고정 폴더에 모두 푸세요. 소스를 받았다면 이 폴더에서 먼저 `.\Build.ps1`을 실행하세요. `CodexLyrics.exe`를 직접 열거나 `.agents`와 `plugins`가 있는 폴더에서 PowerShell을 열고 아래 명령을 실행하세요.
+Windows ZIP을 고정 폴더에 모두 푸세요. 소스를 받았다면 이 폴더에서 먼저 `.\Build.ps1`을 실행하세요. `CodexPulse.exe`를 직접 열거나 `.agents`와 `plugins`가 있는 폴더에서 PowerShell을 열고 아래 명령을 실행하세요.
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
-Codex의 새 대화에서 Codex Lyrics를 선택한 후 다음과 같이 요청할 수 있습니다.
+Codex의 새 대화에서 Codex Pulse를 선택한 후 다음과 같이 요청할 수 있습니다.
 
 - Codex 대화 오버레이를 열어 줘
 - 대화를 한 번에 최대 3개까지 보여 줘
@@ -44,20 +44,20 @@ Codex의 새 대화에서 Codex Lyrics를 선택한 후 다음과 같이 요청�
 플러그인 폴더에서 각 명령을 별도로 실행하세요. 이미 실행 중이면 기존 창에 명령을 전달합니다.
 
 ```powershell
-.\CodexLyrics.exe --show
-.\CodexLyrics.exe --rows 3
-.\CodexLyrics.exe --language ko
-.\CodexLyrics.exe --language auto
-.\CodexLyrics.exe --next
-.\CodexLyrics.exe --hide
-.\CodexLyrics.exe --exit
+.\CodexPulse.exe --show
+.\CodexPulse.exe --rows 3
+.\CodexPulse.exe --language ko
+.\CodexPulse.exe --language auto
+.\CodexPulse.exe --next
+.\CodexPulse.exe --hide
+.\CodexPulse.exe --exit
 ```
 
 Microsoft Store 버전에서 `.\FollowCodex.ps1`은 현재 사용자용 시작 작업을 만듭니다. 이동 또는 삭제 전에 `.\FollowCodex.ps1 -Disable`을 실행하세요. 프로그램을 종료한 후 플러그인을 등록한 경우에만 다음 명령을 실행하세요. 두 번째 명령은 전용 로컬 마켓플레이스를 제거합니다.
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
 ## 기술 정보
@@ -68,7 +68,7 @@ Codex 업데이트로 데이터 형식이 바뀔 수 있습니다. 데이터베�
 - `config.toml` → `desktop.localeOverride`
 - `state_*.sqlite`, `thread_history_*.sqlite`, `logs_*.sqlite`
 - `thread_turns.duration_ms`
-- `%LOCALAPPDATA%\CodexLyrics`
+- `%LOCALAPPDATA%\CodexPulse`
 
 ```powershell
 .\Build.ps1

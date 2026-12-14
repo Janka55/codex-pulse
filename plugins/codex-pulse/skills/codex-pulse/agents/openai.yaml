@@ -1,5 +1,5 @@
 interface:
-  display_name: "Codex Lyrics · Chat overlay"
+  display_name: "Codex Pulse · Chat overlay"
   short_description: "Track Codex chats on Windows"
   default_prompt: "Show my Codex chat overlay."
 policy:

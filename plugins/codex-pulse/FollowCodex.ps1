@@ -3,7 +3,7 @@
 param([switch]$Disable)
 $ErrorActionPreference = 'Stop'
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-$name = 'CodexLyrics-Follow-' + $identity.User.Value
+$name = 'CodexPulse-Follow-' + $identity.User.Value
 $service = New-Object -ComObject Schedule.Service
 $service.Connect()
 $root = $service.GetFolder('\')
@@ -14,9 +14,9 @@ if ($Disable) {
     Write-Output 'Follow Codex disabled. Exit the current overlay from its menu.'
     return
 }
-$exe = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'CodexLyrics.exe')).Path
+$exe = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'CodexPulse.exe')).Path
 $task = $service.NewTask(0)
-$task.RegistrationInfo.Description = 'Run Codex Lyrics when the OpenAI Codex desktop app opens, and close it when the desktop process exits.'
+$task.RegistrationInfo.Description = 'Run Codex Pulse when the OpenAI Codex desktop app opens, and close it when the desktop process exits.'
 $task.Principal.UserId = $identity.Name
 $task.Principal.LogonType = 3
 $task.Principal.RunLevel = 0

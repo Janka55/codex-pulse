@@ -1,14 +1,14 @@
-# Codex Lyrics
+# Codex Pulse
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Русский](README.ru.md)
 
 Codex をバックグラウンドで動かしたまま、各チャットの進捗を確認できます。Windows の最前面に小さなウィンドウを表示し、接続の再試行、作業の停止、承認待ちを知らせます。
 
-**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-ja.zip)** · [リリース一覧](https://github.com/Janka55/codex-lyrics/releases) · [使い方](plugins/codex-lyrics/README.ja.md) · [MIT](LICENSE)
+**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ja.zip)** · [リリース一覧](https://github.com/Janka55/codex-pulse/releases) · [使い方](plugins/codex-pulse/README.ja.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ja-dark.png">
-  <img src="docs/screenshots/ja-light.png" alt="ファイルの変更、再接続、完了したタスクと右クリックメニューを表示する Codex Lyrics" width="841">
+  <img src="docs/screenshots/ja-light.png" alt="ファイルの変更、再接続、完了したタスクと右クリックメニューを表示する Codex Pulse" width="841">
 </picture>
 
 [ライト](docs/screenshots/ja-light.png) · [ダーク](docs/screenshots/ja-dark.png)
@@ -18,7 +18,7 @@ Codex をバックグラウンドで動かしたまま、各チャットの進�
 ZIP の言語はプラグイン一覧の説明とプロンプト例に適用されます。どの版でも同じ6言語を選べます。
 
 1. Windows 10 または 11（x64）で Codex デスクトップアプリにサインインし、チャットを開始します。
-2. Releases から **CodexLyrics-Windows-x64-ja.zip** をダウンロードし、すべて展開します。`CodexLyrics` フォルダーを開き、`plugins/codex-lyrics/CodexLyrics.exe` を実行します。実行ファイルは未署名です。ソースコード版はビルドが必要です。
+2. Releases から **CodexPulse-Windows-x64-ja.zip** をダウンロードし、すべて展開します。`CodexPulse` フォルダーを開き、`plugins/codex-pulse/CodexPulse.exe` を実行します。実行ファイルは未署名です。ソースコード版はビルドが必要です。
 3. 初期設定では 1 件ずつ表示し、12 秒間動きがないと自動的に隠れます。新しいタスクを開始するか、通知領域の波形アイコンをクリックすると再表示できます。
 
 ## 基本操作
@@ -41,7 +41,7 @@ ZIP の言語はプラグイン一覧の説明とプロンプト例に適用さ�
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
 Microsoft Store 版の Codex と一緒に起動するには、プラグインのフォルダーで `.\FollowCodex.ps1` を実行し、現在のユーザー用のタスクを登録します。移動や削除の前に `.\FollowCodex.ps1 -Disable` を実行してください。
@@ -51,14 +51,14 @@ Microsoft Store 版の Codex と一緒に起動するには、プラグインの
 Windows x64 で、リポジトリのルートから PowerShell で以下を実行します。.NET Framework のコンパイラを使います。Python 3 はテスト時のみ必要です。
 
 ```powershell
-.\plugins\codex-lyrics\Build.ps1
-.\plugins\codex-lyrics\CodexLyrics.exe
+.\plugins\codex-pulse\Build.ps1
+.\plugins\codex-pulse\CodexPulse.exe
 ```
 
 **テスト**
 
 ```powershell
-python .\plugins\codex-lyrics\tests\run_feed_tests.py
+python .\plugins\codex-pulse\tests\run_feed_tests.py
 ```
 
 ## ライセンス

@@ -9,9 +9,9 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Threading;
 
-[assembly: AssemblyTitle("Codex Lyrics")]
-[assembly: AssemblyDescription("Codex Lyrics for Windows")]
-[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyTitle("Codex Pulse")]
+[assembly: AssemblyDescription("Codex Pulse for Windows")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 namespace CodexFloat
 {
@@ -38,7 +38,7 @@ namespace CodexFloat
             return (int)(Math.Round(Math.Max(30,Math.Min(100,percent))/OpacityStep,
                 MidpointRounding.AwayFromZero)*OpacityStep);
         }
-        public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CodexLyrics"); } }
+        public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CodexPulse"); } }
         static string FileName { get {return Path.Combine(Dir,"preferences.json");} }
         public static Options Load()
         {
@@ -64,7 +64,7 @@ namespace CodexFloat
     }
     internal static class Program
     {
-        const string Prefix=@"Local\CodexLyrics_28B7167C_";
+        const string Prefix=@"Local\CodexPulse_28B7167C_";
         static readonly string[] Ops={"show","rows","language","exit","hide","next"};
         static readonly List<EventWaitHandle> events=new List<EventWaitHandle>();
         static readonly List<RegisteredWaitHandle> handles=new List<RegisteredWaitHandle>();
@@ -102,7 +102,7 @@ namespace CodexFloat
             host.EnableRaisingEvents=true;
         }
 
-        // Keep the command IDs compatible with already running 1.5.x instances.
+        // Keep command IDs stable regardless of the order in the language menu.
         static readonly string[] WireCodes={"zh-CN","zh-TW","en","ja","ko","ru"};
 
         [STAThread] static int Main(string[] args)

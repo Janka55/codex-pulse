@@ -1,14 +1,14 @@
-# Codex Lyrics
+# Codex Pulse
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Русский**
 
 Следите за работой Codex, пока его окно свёрнуто. Небольшая панель поверх других окон Windows показывает последние события в чатах и сообщает о повторных подключениях, блокировках и запросах на подтверждение.
 
-**[Скачать для Windows x64](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-ru.zip)** · [Все выпуски](https://github.com/Janka55/codex-lyrics/releases) · [Руководство](plugins/codex-lyrics/README.ru.md) · [MIT](LICENSE)
+**[Скачать для Windows x64](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ru.zip)** · [Все выпуски](https://github.com/Janka55/codex-pulse/releases) · [Руководство](plugins/codex-pulse/README.ru.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ru-dark.png">
-  <img src="docs/screenshots/ru-light.png" alt="Панель Codex Lyrics с изменениями файла, повторным подключением, завершённой задачей и контекстным меню" width="841">
+  <img src="docs/screenshots/ru-light.png" alt="Панель Codex Pulse с изменениями файла, повторным подключением, завершённой задачей и контекстным меню" width="841">
 </picture>
 
 [Светлая тема](docs/screenshots/ru-light.png) · [Тёмная тема](docs/screenshots/ru-dark.png)
@@ -18,7 +18,7 @@
 Язык архива определяет описание плагина и примеры запросов. Все пакеты содержат одну и ту же панель с поддержкой шести языков.
 
 1. Откройте настольное приложение Codex в Windows 10 или 11 (x64), войдите в учётную запись и начните чат.
-2. Скачайте **CodexLyrics-Windows-x64-ru.zip** со страницы выпусков и полностью распакуйте архив. Откройте папку `CodexLyrics` и запустите `plugins/codex-lyrics/CodexLyrics.exe`. У файла нет цифровой подписи. Архив с исходным кодом требует сборки.
+2. Скачайте **CodexPulse-Windows-x64-ru.zip** со страницы выпусков и полностью распакуйте архив. Откройте папку `CodexPulse` и запустите `plugins/codex-pulse/CodexPulse.exe`. У файла нет цифровой подписи. Архив с исходным кодом требует сборки.
 3. По умолчанию панель показывает один чат и скрывается через 12 секунд бездействия. Чтобы вернуть её, запустите задачу или нажмите значок с волной в области уведомлений.
 
 ## Управление
@@ -41,7 +41,7 @@
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
 Для совместного запуска с версией Codex из Microsoft Store выполните `.\FollowCodex.ps1` в папке плагина. Скрипт создаст задание для текущего пользователя. Перед перемещением или удалением папки выполните `.\FollowCodex.ps1 -Disable`.
@@ -51,14 +51,14 @@ codex plugin add codex-lyrics@lyrics-local
 В Windows x64 откройте PowerShell в корне репозитория и выполните команды ниже. Для сборки используется компилятор .NET Framework. Python 3 нужен только для тестов.
 
 ```powershell
-.\plugins\codex-lyrics\Build.ps1
-.\plugins\codex-lyrics\CodexLyrics.exe
+.\plugins\codex-pulse\Build.ps1
+.\plugins\codex-pulse\CodexPulse.exe
 ```
 
 **Тесты**
 
 ```powershell
-python .\plugins\codex-lyrics\tests\run_feed_tests.py
+python .\plugins\codex-pulse\tests\run_feed_tests.py
 ```
 
 ## Лицензия

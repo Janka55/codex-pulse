@@ -1,18 +1,18 @@
 {
-  "name": "codex-lyrics",
-  "version": "1.5.5",
-  "description": "Show or hide the Codex Lyrics overlay on Windows, set the number of visible chats, and change the interface language.",
+  "name": "codex-pulse",
+  "version": "1.6.0",
+  "description": "Show or hide the Codex Pulse overlay on Windows, set the number of visible chats, and change the interface language.",
   "skills": "./skills/",
   "interface": {
-    "displayName": "Codex Lyrics · Chat overlay",
+    "displayName": "Codex Pulse · Chat overlay",
     "shortDescription": "Track Codex chats on Windows",
     "longDescription": "Click a row to open the chat. Right-click to adjust the number of rows, rotation interval, and opacity. The overlay follows the language and theme of Codex by default.",
     "category": "Productivity",
     "capabilities": [
       "Interactive"
     ],
-    "logo": "./assets/Lyric.png",
-    "composerIcon": "./assets/Lyric.png",
+    "logo": "./assets/Pulse.png",
+    "composerIcon": "./assets/Pulse.png",
     "defaultPrompt": [
       "Show my Codex chat overlay.",
       "Show up to three chats at a time.",

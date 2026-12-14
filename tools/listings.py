@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = "plugins/codex-lyrics/"
+PLUGIN = "plugins/codex-pulse/"
 LANGUAGES = ("en", "zh-CN", "zh-TW", "ja", "ko", "ru")
 LISTINGS = json.loads(Path(__file__).with_name("listings.json").read_text(encoding="utf-8"))
 
@@ -38,7 +38,7 @@ def render(language):
     def quote(value):
         return json.dumps(value, ensure_ascii=False)
 
-    skill = PLUGIN + "skills/codex-lyrics/"
+    skill = PLUGIN + "skills/codex-pulse/"
     files[skill + "agents/openai.yaml"] = (
         "interface:\n"
         f'  display_name: {quote(data["displayName"])}\n'
@@ -48,9 +48,9 @@ def render(language):
     )
     path = skill + "SKILL.md"
     header, body = (ROOT / path).read_text(encoding="utf-8").split("\n---\n", 1)
-    if not header.startswith("---\nname: codex-lyrics\n"):
+    if not header.startswith("---\nname: codex-pulse\n"):
         raise ValueError("Unexpected skill header")
-    files[path] = f'---\nname: codex-lyrics\ndescription: {quote(data["description"])}\n---\n{body}'
+    files[path] = f'---\nname: codex-pulse\ndescription: {quote(data["description"])}\n---\n{body}'
     return files
 
 

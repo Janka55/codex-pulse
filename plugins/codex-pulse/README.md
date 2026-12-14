@@ -1,4 +1,4 @@
-# Codex Lyrics · User guide
+# Codex Pulse · User guide
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
@@ -6,14 +6,14 @@ The ZIP language sets the marketplace listing and starter prompts. All packages 
 
 ## Install and control
 
-Extract the Windows ZIP to a permanent folder. If you cloned the repository, run `.\Build.ps1` here first. Start `CodexLyrics.exe` manually or run the following commands in PowerShell from the folder containing `.agents` and `plugins`.
+Extract the Windows ZIP to a permanent folder. If you cloned the repository, run `.\Build.ps1` here first. Start `CodexPulse.exe` manually or run the following commands in PowerShell from the folder containing `.agents` and `plugins`.
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
-In a new Codex chat, select Codex Lyrics and try one of these requests.
+In a new Codex chat, select Codex Pulse and try one of these requests.
 
 - Show my Codex chat overlay.
 - Show up to three chats at a time.
@@ -44,20 +44,20 @@ The optional PermissionRequest hook stores a timestamp marker for the current tu
 Run these examples separately in the plugin folder. A second launch controls the running instance.
 
 ```powershell
-.\CodexLyrics.exe --show
-.\CodexLyrics.exe --rows 3
-.\CodexLyrics.exe --language en
-.\CodexLyrics.exe --language auto
-.\CodexLyrics.exe --next
-.\CodexLyrics.exe --hide
-.\CodexLyrics.exe --exit
+.\CodexPulse.exe --show
+.\CodexPulse.exe --rows 3
+.\CodexPulse.exe --language en
+.\CodexPulse.exe --language auto
+.\CodexPulse.exe --next
+.\CodexPulse.exe --hide
+.\CodexPulse.exe --exit
 ```
 
 For the Microsoft Store app, `.\FollowCodex.ps1` creates a per-user scheduled task. Run `.\FollowCodex.ps1 -Disable` before moving the folder or uninstalling. Quit the overlay, then run the commands below only if you registered the plugin. The second command removes the dedicated local marketplace.
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
 ## Technical details
@@ -68,7 +68,7 @@ Codex can change its local data format. The observer watches database files and 
 - `config.toml` → `desktop.localeOverride`
 - `state_*.sqlite`, `thread_history_*.sqlite`, `logs_*.sqlite`
 - `thread_turns.duration_ms`
-- `%LOCALAPPDATA%\CodexLyrics`
+- `%LOCALAPPDATA%\CodexPulse`
 
 ```powershell
 .\Build.ps1

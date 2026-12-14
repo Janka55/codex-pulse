@@ -21,7 +21,7 @@ for language in LANGUAGES:
         required.add(f"docs/screenshots/{language}-{theme}.png")
 if not required.issubset(files):
     raise RuntimeError(f"Missing files: {required - files.keys()}")
-files[PLUGIN + "CodexLyrics.exe"] = dist / "CodexLyrics.exe"
+files[PLUGIN + "CodexPulse.exe"] = dist / "CodexPulse.exe"
 for name, source in files.items():
     if source.is_symlink() or not source.is_file():
         raise ValueError(name)
@@ -40,7 +40,7 @@ for base in ("", PLUGIN):
 checksums = []
 for language in LANGUAGES:
     suffix = "" if language == "en" else "-" + language
-    archive = dist / f"CodexLyrics-Windows-x64{suffix}.zip"
+    archive = dist / f"CodexPulse-Windows-x64{suffix}.zip"
     guide = "README.md" if language == "en" else f"README.{language}.md"
     if archive.name not in files[guide].read_text(encoding="utf-8"):
         raise ValueError(f"Missing download link for {language}")
@@ -49,12 +49,12 @@ for language in LANGUAGES:
                for name, source in files.items()}
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
         for name in sorted(payload):
-            out.writestr("CodexLyrics/" + name, payload[name])
+            out.writestr("CodexPulse/" + name, payload[name])
     with zipfile.ZipFile(archive) as bundle:
         if bundle.testzip() or len(bundle.namelist()) != len(payload):
             raise RuntimeError("Archive verification failed")
         for name, content in payload.items():
-            if bundle.read("CodexLyrics/" + name) != content:
+            if bundle.read("CodexPulse/" + name) != content:
                 raise RuntimeError(name)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     checksums.append(f"{digest}  {archive.name}\n")

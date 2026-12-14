@@ -1,4 +1,4 @@
-# Codex Lyrics · 使用手册
+# Codex Pulse · 使用手册
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
@@ -8,13 +8,13 @@
 - 把浮窗设为同时最多显示 3 条
 - 让浮窗语言跟随 Codex
 
-适用于 Windows 10 / 11 x64 的本地 Codex 桌面插件。使用 Windows 发布包时，双击同目录下的 **CodexLyrics.exe** 即可打开。默认同时显示一条对话。每条对话保持 44 个逻辑像素高。左侧是状态图标，右侧第一行是较小的加粗标题和时间，第二行是最新动态。进行中显示动态声波，思考事件显示三个依次闪动的圆点。悬停可查看完整状态。程序无需管理员权限，无需额外安装 Node.js、Python 或 .NET SDK。
+适用于 Windows 10 / 11 x64 的本地 Codex 桌面插件。使用 Windows 发布包时，双击同目录下的 **CodexPulse.exe** 即可打开。默认同时显示一条对话。每条对话保持 44 个逻辑像素高。左侧是状态图标，右侧第一行是较小的加粗标题和时间，第二行是最新动态。进行中显示动态声波，思考事件显示三个依次闪动的圆点。悬停可查看完整状态。程序无需管理员权限，无需额外安装 Node.js、Python 或 .NET SDK。
 
 ## 跟随 Codex 启停
 
 Windows 商店版 Codex 可以用系统的任务计划程序联动。首次在浮窗所在的固定目录打开 PowerShell，执行 `.\FollowCodex.ps1` 即可为当前用户启用。触发器监听 Windows 的 OpenAI.Codex 桌面应用启动事件，仅在用户登录时以普通权限运行。它不会拉起 Codex，也不需要额外的常驻启动器。系统策略或应用版本不支持此触发器时仍可手动打开浮窗。
 
-- 下次启动 Codex 时，浮窗会自动启动。要立即联动，可先退出旧浮窗，再运行 `.\CodexLyrics.exe --follow`。
+- 下次启动 Codex 时，浮窗会自动启动。要立即联动，可先退出旧浮窗，再运行 `.\CodexPulse.exe --follow`。
 - 桌面主进程退出时，跟随启动的浮窗随之关闭。最小化和收起到托盘不影响联动。手动退出浮窗后，同一次桌面会话中不会被其他窗口重新唤起。
 - 直接双击程序仍是独立启动。手动固定的语言和主题优先于自动跟随。
 - 如需取消联动，请在同一目录运行 `.\FollowCodex.ps1 -Disable`，然后退出当前浮窗。联动规则独立于浮窗的偏好设置。移动或更新安装目录后，在新目录重新运行启用命令即可更新路径。
@@ -77,7 +77,7 @@ Windows 商店版 Codex 可以用系统的任务计划程序联动。首次在�
 
 程序没有网络服务。它从 CODEX_HOME 的 config.toml 取外观字段，通过 Windows 自带的 SQLite 以只读方式查询 state 和 thread_history 数据库，默认使用用户目录中的 .codex。已在本机的 state_5.sqlite 与 thread_history_1.sqlite 上测试。客户端将来变更表结构或移除这些数据时，可能需要更新插件。远端设备和未同步到本地的对话不在范围内。
 
-从对话中启动时优先采用该线程记录的账号和工作区身份，单独重启时沿用之前的身份。全新手动启动时按最近活跃的本地用户线程选择。切换账号后，请先退出浮窗，再从目标账号的 Codex 对话中重新打开。存储位置为 %LOCALAPPDATA%\CodexLyrics，仅保存窗口偏好、账号范围散列和可选的空审批标记文件。浮窗不保存对话正文。
+从对话中启动时优先采用该线程记录的账号和工作区身份，单独重启时沿用之前的身份。全新手动启动时按最近活跃的本地用户线程选择。切换账号后，请先退出浮窗，再从目标账号的 Codex 对话中重新打开。存储位置为 %LOCALAPPDATA%\CodexPulse，仅保存窗口偏好、账号范围散列和可选的空审批标记文件。浮窗不保存对话正文。
 
 开启「隐藏对话内容」后，每条只显示垂直居中的标题和时间行，保留状态图标。默认标题为 13px 加粗，时间仍为 10px。悬停时只显示标题和状态。没有标题的对话会显示「未命名对话」。如果屏幕共享时也需要隐藏标题，请收起浮窗。原文可能包含路径、命令参数、密钥或其他敏感内容，浮窗不会自动脱敏。
 
@@ -87,21 +87,21 @@ Windows 商店版 Codex 可以用系统的任务计划程序联动。首次在�
 
 命令行可用参数为 --show、--rows N、--language CODE、--next、--hide、--exit。N 为 1 至 99，CODE 可选 auto、en、zh-CN、zh-TW、ja、ko、ru。重复启动会控制已有实例。--permission 仅供审批事件使用。
 
-如需重装，请在带有 .agents 及 plugins 两个目录的 CodexLyrics 本地市场根目录运行以下命令。请保留这个目录作为插件源。
+如需重装，请在带有 .agents 及 plugins 两个目录的 CodexPulse 本地市场根目录运行以下命令。请保留这个目录作为插件源。
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
 如需卸载，已启用联动的用户先在浮窗目录执行 `.\FollowCodex.ps1 -Disable`。再退出浮窗，再执行以下命令。第二条只针对这个专用的本地插件市场。
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
-GitHub Releases 的 Windows ZIP 包含完整的 CodexLyrics 市场目录和编译好的可执行文件。源码包需先运行 Build.ps1。
+GitHub Releases 的 Windows ZIP 包含完整的 CodexPulse 市场目录和编译好的可执行文件。源码包需先运行 Build.ps1。
 
 ## 构建和测试
 
@@ -110,12 +110,12 @@ GitHub Releases 的 Windows ZIP 包含完整的 CodexLyrics 市场目录和编�
 ```powershell
 .\Build.ps1
 python .\tests\run_feed_tests.py
-.\Build.ps1 -Output "$env:TEMP\LyricsLocaleTests.exe" -TestMain CodexFloat.LocaleTests -TestSource .\tests\LocaleTests.cs
-& "$env:TEMP\LyricsLocaleTests.exe"
-.\Build.ps1 -Output "$env:TEMP\LyricsPreviewTests.exe" -TestMain CodexFloat.PreviewTests -TestSource .\tests\PreviewTests.cs
-& "$env:TEMP\LyricsPreviewTests.exe"
-.\Build.ps1 -Output "$env:TEMP\LyricsRender.exe" -TestMain CodexFloat.Render -TestSource .\tests\Render.cs
-& "$env:TEMP\LyricsRender.exe" "$env:TEMP\LyricsPreview.png"
+.\Build.ps1 -Output "$env:TEMP\PulseLocaleTests.exe" -TestMain CodexFloat.LocaleTests -TestSource .\tests\LocaleTests.cs
+& "$env:TEMP\PulseLocaleTests.exe"
+.\Build.ps1 -Output "$env:TEMP\PulsePreviewTests.exe" -TestMain CodexFloat.PreviewTests -TestSource .\tests\PreviewTests.cs
+& "$env:TEMP\PulsePreviewTests.exe"
+.\Build.ps1 -Output "$env:TEMP\PulseRender.exe" -TestMain CodexFloat.Render -TestSource .\tests\Render.cs
+& "$env:TEMP\PulseRender.exe" "$env:TEMP\PulsePreview.png"
 ```
 
 测试使用示例对话。仅在 Codex 当前会话中加入 --live 才会额外检查本地对话，不输出正文。

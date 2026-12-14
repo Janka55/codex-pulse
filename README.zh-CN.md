@@ -1,14 +1,14 @@
-# Codex Lyrics
+# Codex Pulse
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
 把 Codex 放到后台，也能看到任务在做什么。这个 Windows 置顶浮窗逐条展示对话的最新动态，遇到断网重试、阻塞或等待审批时会提醒你。
 
-**[下载 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-zh-CN.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [使用手册](plugins/codex-lyrics/README.zh-CN.md) · [MIT](LICENSE)
+**[下载 Windows x64 版](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-zh-CN.zip)** · [所有版本](https://github.com/Janka55/codex-pulse/releases) · [使用手册](plugins/codex-pulse/README.zh-CN.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-CN-dark.png">
-  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Lyrics 浮窗中的文件改动、断网重试、已完成任务和右键菜单" width="841">
+  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 浮窗中的文件改动、断网重试、已完成任务和右键菜单" width="841">
 </picture>
 
 [浅色](docs/screenshots/zh-CN-light.png) · [深色](docs/screenshots/zh-CN-dark.png)
@@ -18,7 +18,7 @@
 安装包语言决定插件市场文案和推荐提示词。所有安装包都包含同一个支持六种语言的浮窗。
 
 1. 在 Windows 10 或 11（x64）上打开 Codex 桌面端，登录并发起一次对话。
-2. 从 Releases 下载 **CodexLyrics-Windows-x64-zh-CN.zip** 并完整解压。进入 `CodexLyrics` 目录，双击 `plugins/codex-lyrics/CodexLyrics.exe`。程序未签名，源码压缩包需要自行编译。
+2. 从 Releases 下载 **CodexPulse-Windows-x64-zh-CN.zip** 并完整解压。进入 `CodexPulse` 目录，双击 `plugins/codex-pulse/CodexPulse.exe`。程序未签名，源码压缩包需要自行编译。
 3. 默认显示一条对话，空闲 12 秒后自动收起。启动新任务或点击系统托盘中的声波图标即可唤起。
 
 ## 怎么用
@@ -41,7 +41,7 @@
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
 使用 Microsoft Store 版 Codex 时，可在插件目录运行 `.\FollowCodex.ps1`，为当前用户添加联动启动任务。移动或删除前，先执行 `.\FollowCodex.ps1 -Disable`。
@@ -51,14 +51,14 @@ codex plugin add codex-lyrics@lyrics-local
 在 Windows x64 上，从仓库根目录打开 PowerShell 并执行以下命令。编译使用 .NET Framework 自带的编译器，只有测试需要 Python 3。
 
 ```powershell
-.\plugins\codex-lyrics\Build.ps1
-.\plugins\codex-lyrics\CodexLyrics.exe
+.\plugins\codex-pulse\Build.ps1
+.\plugins\codex-pulse\CodexPulse.exe
 ```
 
 **测试**
 
 ```powershell
-python .\plugins\codex-lyrics\tests\run_feed_tests.py
+python .\plugins\codex-pulse\tests\run_feed_tests.py
 ```
 
 ## 许可证

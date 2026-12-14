@@ -1,14 +1,14 @@
 {
-  "name": "lyrics-local",
+  "name": "pulse-local",
   "interface": {
-    "displayName": "Codex Lyrics · Local plugins"
+    "displayName": "Codex Pulse · Local plugins"
   },
   "plugins": [
     {
-      "name": "codex-lyrics",
+      "name": "codex-pulse",
       "source": {
         "source": "local",
-        "path": "./plugins/codex-lyrics"
+        "path": "./plugins/codex-pulse"
       },
       "policy": {
         "installation": "AVAILABLE",

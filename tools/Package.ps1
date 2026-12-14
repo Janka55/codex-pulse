@@ -2,7 +2,7 @@
 param([string]$Python = 'python', [string]$Tag = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$plugin = Join-Path $root 'plugins\codex-lyrics'
+$plugin = Join-Path $root 'plugins\codex-pulse'
 $version = (Get-Content -Raw -Encoding UTF8 "$plugin\plugin.json" | ConvertFrom-Json).version
 if ($Tag -and $Tag -ne "v$version") { throw "Tag must match v$version" }
 if ((Get-Content -Raw -Encoding UTF8 "$plugin\.codex-plugin\plugin.json" | ConvertFrom-Json).version -ne $version) {
@@ -18,8 +18,8 @@ foreach ($suite in @('PreviewTests','LocaleTests')) {
 }
 & $Python "$plugin\tests\run_feed_tests.py"
 if ($LASTEXITCODE -ne 0) { throw 'Feed tests failed' }
-& "$plugin\Build.ps1" -Output "$dist\CodexLyrics.exe"
-if ([Diagnostics.FileVersionInfo]::GetVersionInfo("$dist\CodexLyrics.exe").FileVersion -ne "$version.0") {
+& "$plugin\Build.ps1" -Output "$dist\CodexPulse.exe"
+if ([Diagnostics.FileVersionInfo]::GetVersionInfo("$dist\CodexPulse.exe").FileVersion -ne "$version.0") {
     throw 'Executable version does not match the release'
 }
 & $Python "$PSScriptRoot\package.py"

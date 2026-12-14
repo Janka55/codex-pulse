@@ -1,14 +1,14 @@
-# Codex Lyrics
+# Codex Pulse
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Русский](README.ru.md)
 
 Codex를 백그라운드에서 실행하는 동안에도 각 대화의 진행 상황을 확인하세요. Windows에서 항상 위에 표시되는 작은 창이 연결 재시도, 작업 중단, 승인 대기 상태를 알려 줍니다.
 
-**[Windows x64용 다운로드](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-ko.zip)** · [모든 릴리스](https://github.com/Janka55/codex-lyrics/releases) · [사용 안내](plugins/codex-lyrics/README.ko.md) · [MIT](LICENSE)
+**[Windows x64용 다운로드](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ko.zip)** · [모든 릴리스](https://github.com/Janka55/codex-pulse/releases) · [사용 안내](plugins/codex-pulse/README.ko.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ko-dark.png">
-  <img src="docs/screenshots/ko-light.png" alt="파일 변경, 연결 재시도, 완료된 작업과 우클릭 메뉴를 표시하는 Codex Lyrics" width="841">
+  <img src="docs/screenshots/ko-light.png" alt="파일 변경, 연결 재시도, 완료된 작업과 우클릭 메뉴를 표시하는 Codex Pulse" width="841">
 </picture>
 
 [밝은 테마](docs/screenshots/ko-light.png) · [어두운 테마](docs/screenshots/ko-dark.png)
@@ -18,7 +18,7 @@ Codex를 백그라운드에서 실행하는 동안에도 각 대화의 진행 �
 ZIP 언어는 플러그인 목록의 설명과 추천 문구에 적용됩니다. 어떤 패키지든 오버레이에서 같은 6개 언어를 사용할 수 있습니다.
 
 1. Windows 10 또는 11(x64)에서 Codex 데스크톱 앱에 로그인한 뒤 대화를 시작하세요.
-2. Releases에서 **CodexLyrics-Windows-x64-ko.zip** 파일을 내려받아 전체 압축을 푸세요. `CodexLyrics` 폴더에서 `plugins/codex-lyrics/CodexLyrics.exe`를 실행하세요. 실행 파일은 디지털 서명이 없으며 소스 코드 압축 파일은 직접 빌드해야 합니다.
+2. Releases에서 **CodexPulse-Windows-x64-ko.zip** 파일을 내려받아 전체 압축을 푸세요. `CodexPulse` 폴더에서 `plugins/codex-pulse/CodexPulse.exe`를 실행하세요. 실행 파일은 디지털 서명이 없으며 소스 코드 압축 파일은 직접 빌드해야 합니다.
 3. 기본값은 대화 한 개이며 12초 동안 활동이 없으면 창이 숨겨집니다. 새 작업을 시작하거나 시스템 트레이의 파형 아이콘을 클릭하면 다시 표시됩니다.
 
 ## 사용 방법
@@ -41,7 +41,7 @@ ZIP 언어는 플러그인 목록의 설명과 추천 문구에 적용됩니다.
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
 Microsoft Store 버전의 Codex와 함께 시작하려면 플러그인 폴더에서 `.\FollowCodex.ps1`을 실행해 현재 사용자용 시작 작업을 등록하세요. 폴더 이동 또는 삭제 전에 `.\FollowCodex.ps1 -Disable`을 실행하세요.
@@ -51,14 +51,14 @@ Microsoft Store 버전의 Codex와 함께 시작하려면 플러그인 폴더에
 Windows x64에서 저장소 루트를 열고 PowerShell로 다음 명령을 실행하세요. 빌드에는 .NET Framework 컴파일러를 사용하며 Python 3은 테스트에만 필요합니다.
 
 ```powershell
-.\plugins\codex-lyrics\Build.ps1
-.\plugins\codex-lyrics\CodexLyrics.exe
+.\plugins\codex-pulse\Build.ps1
+.\plugins\codex-pulse\CodexPulse.exe
 ```
 
 **테스트**
 
 ```powershell
-python .\plugins\codex-lyrics\tests\run_feed_tests.py
+python .\plugins\codex-pulse\tests\run_feed_tests.py
 ```
 
 ## 라이선스

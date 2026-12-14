@@ -97,7 +97,7 @@ namespace CodexFloat
             Is("WPF", Preview.Format("webSearch","{\"action\":{\"type\":\"findInPage\",\"url\":\"https://example.com/private\",\"pattern\":\"WPF\"}}"));
             Is("password=private", Preview.Format("webSearch","{\"query\":\"password=private\"}"));
             Is("New-Item -ItemType File -Path .\\work\\testStop -Force | Out-Null",Preview.Format("commandExecution","{\"command\":\"New-Item -ItemType File -Path .\\\\work\\\\testStop -Force | Out-Null\",\"status\":\"completed\",\"durationMs\":2000}"));
-            Is("Get-Process -Name CodexLyrics",Preview.Format("commandExecution","{\"command\":\"Get-Process -Name CodexLyrics\"}"));
+            Is("Get-Process -Name CodexPulse",Preview.Format("commandExecution","{\"command\":\"Get-Process -Name CodexPulse\"}"));
             Is("Get-Content -Path X",Preview.Format("commandExecution","{\"command\":\"pwsh.exe -Command outer\",\"commandActions\":[{\"type\":\"unknown\",\"command\":\"Get-Content -Path X\"}]}"));
             Is("node -v",Preview.Format("commandExecution","{\"command\":[\"node\",\"-v\"]}"));
             Is("x = 2\nprint(x)",Preview.Format("mcpToolCall","{\"tool\":\"python\",\"arguments\":{\"code\":\"x = 2\\nprint(x)\"}}"));

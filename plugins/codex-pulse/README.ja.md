@@ -1,4 +1,4 @@
-# Codex Lyrics · 使い方
+# Codex Pulse · 使い方
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Русский](README.ru.md)
 
@@ -6,14 +6,14 @@ ZIP の言語はプラグイン一覧の説明とプロンプト例に適用さ�
 
 ## インストールと操作
 
-Windows 用 ZIP を常用するフォルダーに展開します。ソースから使う場合は、このフォルダーで先に `.\Build.ps1` を実行します。`CodexLyrics.exe` を直接起動するか、`.agents` と `plugins` があるフォルダーで PowerShell を開き、以下を実行します。
+Windows 用 ZIP を常用するフォルダーに展開します。ソースから使う場合は、このフォルダーで先に `.\Build.ps1` を実行します。`CodexPulse.exe` を直接起動するか、`.agents` と `plugins` があるフォルダーで PowerShell を開き、以下を実行します。
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
-Codex の新しいチャットで Codex Lyrics を選び、次のように依頼できます。
+Codex の新しいチャットで Codex Pulse を選び、次のように依頼できます。
 
 - Codex のチャットをフロート表示して
 - 同時に表示するチャットを最大 3 件にして
@@ -44,20 +44,20 @@ Codex の新しいチャットで Codex Lyrics を選び、次のように依頼
 以下はプラグインのフォルダーで個別に実行します。起動中の場合は既存のウィンドウを操作します。
 
 ```powershell
-.\CodexLyrics.exe --show
-.\CodexLyrics.exe --rows 3
-.\CodexLyrics.exe --language ja
-.\CodexLyrics.exe --language auto
-.\CodexLyrics.exe --next
-.\CodexLyrics.exe --hide
-.\CodexLyrics.exe --exit
+.\CodexPulse.exe --show
+.\CodexPulse.exe --rows 3
+.\CodexPulse.exe --language ja
+.\CodexPulse.exe --language auto
+.\CodexPulse.exe --next
+.\CodexPulse.exe --hide
+.\CodexPulse.exe --exit
 ```
 
 Microsoft Store 版では `.\FollowCodex.ps1` がユーザー用の起動タスクを作成します。移動や削除の前に `.\FollowCodex.ps1 -Disable` を実行してください。終了後、プラグインを登録した場合に限り次を実行します。2 行目は専用のローカルマーケットプレイスを削除します。
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
 ## 技術情報
@@ -68,7 +68,7 @@ Codex の更新でデータ形式が変わる場合があります。データ�
 - `config.toml` → `desktop.localeOverride`
 - `state_*.sqlite`, `thread_history_*.sqlite`, `logs_*.sqlite`
 - `thread_turns.duration_ms`
-- `%LOCALAPPDATA%\CodexLyrics`
+- `%LOCALAPPDATA%\CodexPulse`
 
 ```powershell
 .\Build.ps1

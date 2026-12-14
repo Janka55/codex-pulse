@@ -1,4 +1,4 @@
-"""Build and run the CodexLyrics C# integration tests on Windows. No pip packages."""
+"""Build and run the CodexPulse C# integration tests on Windows. No pip packages."""
 import argparse
 import json
 import os
@@ -246,11 +246,11 @@ def main():
     args = parser.parse_args()
     src = args.src or HERE.parent / "src"
     if not args.src and not src.exists():
-        src = HERE.parent.parent / "outputs" / "CodexLyrics" / "plugins" / "codex-lyrics" / "src"
+        src = HERE.parent.parent / "outputs" / "CodexPulse" / "plugins" / "codex-pulse" / "src"
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
     sources = ("Feed.cs", "Changes.cs", "Signals.cs", "Preview.cs", "PreviewActions.cs", "Loc.cs",
                "LocActions.cs", "LocInterface.cs", "LocPreview.cs", "Sqlite.cs")
-    with TemporaryDirectory(prefix="lyrics-feed-") as staging:
+    with TemporaryDirectory(prefix="pulse-feed-") as staging:
         root = Path(staging)
         exe = root / "FeedTests.exe"
         subprocess.run([str(compiler), "/nologo", "/langversion:5", "/platform:x64", "/codepage:65001",

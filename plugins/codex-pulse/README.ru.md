@@ -1,4 +1,4 @@
-# Codex Lyrics · Руководство
+# Codex Pulse · Руководство
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Русский**
 
@@ -6,14 +6,14 @@
 
 ## Установка и запуск
 
-Распакуйте ZIP для Windows в постоянную папку. При установке из исходников сначала выполните здесь `.\Build.ps1`. Запустите `CodexLyrics.exe` или выполните следующие команды в PowerShell из папки с каталогами `.agents` и `plugins`.
+Распакуйте ZIP для Windows в постоянную папку. При установке из исходников сначала выполните здесь `.\Build.ps1`. Запустите `CodexPulse.exe` или выполните следующие команды в PowerShell из папки с каталогами `.agents` и `plugins`.
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add codex-lyrics@lyrics-local
+codex plugin add codex-pulse@pulse-local
 ```
 
-В новом чате Codex выберите Codex Lyrics и попробуйте следующие запросы.
+В новом чате Codex выберите Codex Pulse и попробуйте следующие запросы.
 
 - Покажи панель чатов Codex.
 - Показывай до трёх чатов одновременно.
@@ -44,20 +44,20 @@ codex plugin add codex-lyrics@lyrics-local
 Выполняйте команды по отдельности в папке плагина. Повторный запуск управляет уже открытой панелью.
 
 ```powershell
-.\CodexLyrics.exe --show
-.\CodexLyrics.exe --rows 3
-.\CodexLyrics.exe --language ru
-.\CodexLyrics.exe --language auto
-.\CodexLyrics.exe --next
-.\CodexLyrics.exe --hide
-.\CodexLyrics.exe --exit
+.\CodexPulse.exe --show
+.\CodexPulse.exe --rows 3
+.\CodexPulse.exe --language ru
+.\CodexPulse.exe --language auto
+.\CodexPulse.exe --next
+.\CodexPulse.exe --hide
+.\CodexPulse.exe --exit
 ```
 
 Для версии из Microsoft Store скрипт `.\FollowCodex.ps1` создаёт задание запуска для текущего пользователя. Перед перемещением или удалением выполните `.\FollowCodex.ps1 -Disable`. Закройте панель. Если вы регистрировали плагин, выполните следующие команды. Вторая команда удаляет выделенный локальный каталог плагинов.
 
 ```powershell
-codex plugin remove codex-lyrics@lyrics-local
-codex plugin marketplace remove lyrics-local
+codex plugin remove codex-pulse@pulse-local
+codex plugin marketplace remove pulse-local
 ```
 
 ## Технические сведения
@@ -68,7 +68,7 @@ codex plugin marketplace remove lyrics-local
 - `config.toml` → `desktop.localeOverride`
 - `state_*.sqlite`, `thread_history_*.sqlite`, `logs_*.sqlite`
 - `thread_turns.duration_ms`
-- `%LOCALAPPDATA%\CodexLyrics`
+- `%LOCALAPPDATA%\CodexPulse`
 
 ```powershell
 .\Build.ps1

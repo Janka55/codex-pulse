@@ -1,0 +1,163 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Controls;
+using System.Windows.Documents;
+
+namespace CodexFloat {
+ internal partial class Overlay {
+    static IEnumerable<T> Parts<T>(DependencyObject obj) where T:DependencyObject{
+       if(obj is T)yield return (T)obj;
+       for(int i=0;i<VisualTreeHelper.GetChildrenCount(obj);i++)
+         foreach(var part in Parts<T>(VisualTreeHelper.GetChild(obj,i))) yield return part;
+    }
+    static void Assert(bool good,string test){if(!good)throw new InvalidOperationException(test);}
+    static Color InkOf(TextBlock b){return ((SolidColorBrush)b.Foreground).Color;}
+    internal static Entry Sample(int n){
+        var e=new Entry{Id=n.ToString(),Turn="turn",Title="修复对话列表的滚动位置",Detail="ThreadList.tsx · +37 −12",Edit=new EditStats("ThreadList.tsx",37,12),Token="zh-CN|test",State=Kind.Active,Updated=Clock.Now-12000};
+        if(n==2){e.State=Kind.Retry;e.Detail=Loc.T("连接中断，正在重试")+" 3/5";e.Title="核对本周发布清单";e.Edit=null;e.Updated=Clock.Now-21000;}
+        if(n==3){e.Title="调整用户偏好设置";e.Thinking=true;e.Edit=null;e.Detail="思考中";}
+        return e;
+    }
+    void CheckView(bool narrow){
+        var blocks=Parts<TextBlock>(surface).ToList();
+        var runs=blocks.SelectMany(b=>b.Inlines.OfType<Run>()).Where(r=>r.Text=="+37"||r.Text=="−12"||r.Text=="+148"||r.Text=="−63").ToList();
+        if(!options.Private){
+          Assert(runs.Count==2,"delta count");
+          foreach(var r in runs){
+            var brush=(SolidColorBrush)r.Foreground;
+            Assert(brush.Color==ColorOf(r.Text[0]=='+'?AdditionInk:AlertInk) && !brush.HasAnimatedProperties,"delta steady");
+            var b=(TextBlock)r.Parent;
+            Assert(Math.Abs(r.FontSize-(BodyFontSize-2))<.001,"smaller diff counts");
+            Assert(b.ActualWidth>40&&b.TranslatePoint(new Point(b.ActualWidth,0),surface).X<=surface.ActualWidth,"delta visible at "+Width);
+          }
+        } else Assert(blocks.Count==2,"hidden");
+        var title=blocks.Single(x=>x.Text=="核对本周发布清单");
+        Assert((InkOf(title)==ColorOf(AlertInk))==options.Private,"title color");
+        var age=blocks.Last(b=>b.Text.Contains("秒前"));
+        Assert(InkOf(age)==ColorOf("#B5C1D6"),"age retained");
+        if(!options.Private){
+          var body=blocks.Single(b=>b.Text.Contains("3/5"));
+          Assert(InkOf(body)==ColorOf(AlertInk) && !((SolidColorBrush)body.Foreground).HasAnimatedProperties,"fixed red body");
+        }
+    }
+    internal static void Save(string path) {
+        var root=new StackPanel{Orientation=Orientation.Horizontal,Background=Brushes.Transparent};
+        foreach(var mode in new[]{"dark","light"}){
+            Theme.SetAppearance(mode);
+            var col=new StackPanel{Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString(mode=="dark"?"#111315":"#EBEDF0")),Margin=new Thickness(0),Width=448};
+            root.Children.Add(col);
+            foreach(bool privacy in new[]{false,true}) {
+                var o=new Options{Width=440,MaxRows=3,Private=privacy};
+                var w=new Overlay(o,null);
+                w.Accept((privacy?new[]{2}:new[]{1,3,2}).Select(Sample).ToList());
+                var child=(FrameworkElement)w.Content;w.Content=null;
+                child.Width=w.Width;child.Height=w.Height;col.Children.Add(child);
+                child.Measure(new Size(child.Width,child.Height));child.Arrange(new Rect(child.DesiredSize));child.UpdateLayout();
+                w.CheckView(false);
+                w.Close();
+            }
+            var narrow=new Overlay(new Options{Width=320,MaxRows=3},null);
+            narrow.Accept(new[]{1,2,3}.Select(Sample).ToList());
+            var frame=(FrameworkElement)narrow.Content;
+            frame.Measure(new Size(narrow.Width,narrow.Height));frame.Arrange(new Rect(0,0,narrow.Width,narrow.Height));frame.UpdateLayout();
+            narrow.CheckView(true);
+            narrow.Close();
+        }
+        root.UseLayoutRounding=true;root.SnapsToDevicePixels=true;
+        root.Measure(new Size(1500,900));root.Arrange(new Rect(root.DesiredSize));root.UpdateLayout();
+        var b=new RenderTargetBitmap((int)root.ActualWidth*2,(int)root.ActualHeight*2,192,192,PixelFormats.Pbgra32);
+        b.Render(root);var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(b));
+        using(var f=File.Create(path))enc.Save(f);
+    }
+    internal async void Simulate(){
+        try{
+          var old=Sample(1);old.Token="zh-CN|initial";old.Detail="准备修改";old.Edit=null;
+          Accept(new List<Entry>{old});
+          await Task.Delay(100);
+          var n=Sample(1);
+          Accept(new List<Entry>{n});
+          await Task.Delay(90);
+          var counts=Parts<TextBlock>(surface).Single(b=>b.Inlines.OfType<Run>().Any(r=>r.Text=="+37"));
+          Assert(counts.Inlines.OfType<Run>().All(r=>!((SolidColorBrush)r.Foreground).HasAnimatedProperties),"pulse protection");
+          bool moving=SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+          Func<TextBlock> current=()=>Parts<TextBlock>(surface).Single(b=>b.Foreground is LinearGradientBrush);
+          Func<TranslateTransform> light=()=> (TranslateTransform)((TransformGroup)((LinearGradientBrush)current().Foreground).Transform).Children[0];
+          if(moving){
+            var first=light();
+            Assert(first.HasAnimatedProperties && current().Text=="ThreadList.tsx","sweep on filename only");
+            double x=first.X;
+            await Task.Delay(180);
+            Assert(first.X>x,"sweep moves right");
+            double last=first.X;
+            n=n.Copy();n.Detail="代码检查仍在进行";n.Edit=null;n.Token="revision";
+            Accept(new List<Entry>{n});
+            await Task.Delay(75);
+            Assert(!first.HasAnimatedProperties && light().HasAnimatedProperties,"detach old animation");
+            Assert(light().X>=last-.04 && light().X-last<.3,"keep phase on updates");
+            double low=light().X;bool wrapped=false;
+            for(int i=0;i<24;i++) {
+                await Task.Delay(100);
+                if(light().X<low-.8) wrapped=true;
+                low=light().X;
+            }
+            Assert(wrapped && light().HasAnimatedProperties,"loop without events");
+            options.Private=true;Accept(new List<Entry>{n});await Task.Delay(60);
+            Assert(current().Text==n.Title && light().HasAnimatedProperties,"private title sweep");
+            options.Private=false;
+          }
+          foreach(var kind in new[]{Kind.Quiet,Kind.Stopped,Kind.Unread,Kind.Failed,Kind.Waiting,Kind.Approval,Kind.Blocked}) {
+              var idle=Sample(1);idle.State=kind;idle.Edit=null;idle.Detail="固定内容";
+              Accept(new List<Entry>{idle});
+              var body=Parts<TextBlock>(surface).Single(b=>b.Text==idle.Detail);
+              Assert(InkOf(body)==ColorOf(SystemParameters.HighContrast?Ink:Dim),"static gray "+kind);
+          }
+          var literal=Sample(1);literal.Edit=null;
+          Accept(new List<Entry>{literal});
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Text==literal.Detail && b.FontSize==BodyFontSize),"plain signed text unchanged");
+          Assert(!Parts<TextBlock>(surface).Any(b=>b.Inlines.OfType<Run>().Any(r=>r.Text=="+37")),"no false colors");
+          literal=literal.Copy();literal.Edit=new EditStats("示例 · +37 −12",2,1);literal.Detail=literal.Edit.Text;
+          Accept(new List<Entry>{literal});
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Text==literal.Edit.Label),"signed title is ordinary text");
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Inlines.OfType<Run>().Any(r=>r.Text=="+2")),"only computed additions");
+          var thought=Sample(3);thought.Id="1";Accept(new List<Entry>{thought});
+          var tip=(ToolTip)Parts<Border>(surface).Single(b=>b.ToolTip is ToolTip).ToolTip;
+          Assert(((TextBlock)tip.Content).Text==thought.Title+"   ·   思考中","only current status on hover");
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Text=="思考中") && !Parts<TextBlock>(surface).Any(b=>b.Text.Contains("ThreadList")),"latest only");
+          if(moving) Assert(current().Text=="思考中","thinking sweep");
+          var answer=Sample(1);answer.Edit=null;answer.Replying=true;answer.Detail="正在回复";
+          Accept(new List<Entry>{answer});
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Text=="正在回复"),"replying before message arrives");
+          if(moving) Assert(current().Text=="正在回复","reply sweep");
+          answer.Replying=false;answer.Detail="第一行\n第二行\n"+new string('字',2000)+"最后";
+          Accept(new List<Entry>{answer});await Task.Delay(50);
+          Assert(Parts<TextBlock>(surface).Any(b=>b.Text.StartsWith("第一行 第二行 ")),"single line body");
+          tip=(ToolTip)Parts<Border>(surface).Single(b=>b.ToolTip is ToolTip).ToolTip;
+          tip.PlacementTarget=surface;tip.Opacity=0;tip.IsOpen=true;await Task.Delay(100);
+          Assert(tip.Content is TextBox && ((TextBox)tip.Content).Text.EndsWith("最后"),"full multiline hover");
+          tip.IsOpen=false;
+          var retry=Sample(2);retry.Id="1";
+          Accept(new List<Entry>{retry});await Task.Delay(200);
+          Assert(!Parts<TextBlock>(surface).Any(b=>((SolidColorBrush)b.Foreground).HasAnimatedProperties),"no text animation");
+          Assert(!SystemParameters.ClientAreaAnimation || Parts<Grid>(surface).Any(g=>g.HasAnimatedProperties),"icon animation");
+          Console.WriteLine("PASS: gray, sweep direction, loop, phase, idle, privacy, counts, hover, retry");
+        }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
+        finally{Close();Application.Current.Shutdown(Environment.ExitCode);}
+    }
+ }
+ class Showcase {
+  [STAThread] static int Main(string[] args){
+    var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+    Loc.Set("zh-CN");Overlay.Save(args[0]);Theme.SetAppearance("dark");
+    var w=new Overlay(new Options{X=-3000,Y=-3000},null){ShowActivated=false,IsHitTestVisible=false};
+    ((FrameworkElement)w.Content).Opacity=0;
+    w.Show();w.Dispatcher.BeginInvoke(new Action(w.Simulate));
+    return app.Run();
+  }
+ }
+}

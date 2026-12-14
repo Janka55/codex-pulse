@@ -1,0 +1,17 @@
+{
+  "description": "仅记录授权请求的对话和轮次时间标记，不作审批决定。",
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "true",
+            "commandWindows": "cmd.exe /d /c call \"%PLUGIN_ROOT%\\CodexLyrics.exe\" --permission",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

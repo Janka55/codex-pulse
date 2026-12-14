@@ -1,0 +1,16 @@
+*.exe
+*.pdb
+*.zip
+*.log
+*.sqlite*
+*.user
+*.pending
+*.pyc
+__pycache__/
+.vs/
+.vscode/
+bin/
+obj/
+dist/
+Thumbs.db
+.DS_Store

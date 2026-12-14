@@ -1,0 +1,64 @@
+# Codex Lyrics
+
+[English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
+
+將 Codex 切到背景後，仍能隨時查看工作進度。這個 Windows 置頂浮窗會顯示每段對話的最新動態，並在斷線重試、工作受阻或等待核准時提醒你。
+
+**[下載 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-TW-dark.png">
+  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Lyrics 浮窗中的檔案變更、斷線重試、已完成工作與右鍵選單" width="841">
+</picture>
+
+[淺色](docs/screenshots/zh-TW-light.png) · [深色](docs/screenshots/zh-TW-dark.png)
+
+## 快速開始
+
+1. 在 Windows 10 或 11（x64）上開啟 Codex 桌面版，登入並開始對話。
+2. 從 Releases 下載 **CodexLyrics-Windows-x64.zip** 並完整解壓縮。進入 `CodexLyrics` 資料夾，按兩下 `plugins/codex-lyrics/CodexLyrics.exe`。程式未經數位簽章，原始碼壓縮檔須自行編譯。
+3. 預設顯示一段對話，閒置 12 秒後自動隱藏。啟動新工作或按一下系統匣的聲波圖示即可再次顯示。
+
+## 操作方式
+
+- 按一下任一列即可開啟對應的對話。將滑鼠停在該列可暫停輪播，捲動滾輪即可閱讀目前的訊息、指令輸出或檔案差異。
+- 拖曳中央可移動浮窗，拖曳左右邊緣可調整寬度。按右鍵可設定顯示筆數上限、輪播間隔、不透明度、語言和佈景主題。
+- 工作進行時，亮光會從左到右掃過文字。紅綠數字表示檔案增刪行數。斷線重試時，紅色連線圖示會閃爍。已完成的對話僅在未讀時顯示。
+
+> **分享螢幕前**
+>
+> 訊息、路徑、指令與輸出可能包含敏感資訊。開啟**隱藏對話內容**後，標題仍然可見。如需完全隱藏，請將浮窗縮小至系統匣。
+
+## 運作方式
+
+本工具由社群獨立開發，僅以唯讀方式存取本機的 Codex 歷程與狀態記錄。浮窗不會呼叫模型或上傳對話。訊息可能要等 Codex 寫入後才會顯示，桌面版更新也可能變更資料格式。
+
+## 選用整合功能
+
+浮窗可獨立執行。若要在 Codex 對話中控制浮窗，請在解壓縮後含有 `.agents` 和 `plugins` 的資料夾執行以下指令，並保留此資料夾。
+
+```powershell
+codex plugin marketplace add .
+codex plugin add codex-lyrics@lyrics-local
+```
+
+若使用 Microsoft Store 版 Codex，可在外掛資料夾執行 `.\FollowCodex.ps1`，為目前使用者新增啟動排程。移動或移除前，請先執行 `.\FollowCodex.ps1 -Disable`。
+
+## 從原始碼建置
+
+在 Windows x64 上，從儲存庫根目錄開啟 PowerShell 並執行以下指令。建置使用 .NET Framework 編譯器，僅測試需要 Python 3。
+
+```powershell
+.\plugins\codex-lyrics\Build.ps1
+.\plugins\codex-lyrics\CodexLyrics.exe
+```
+
+**測試**
+
+```powershell
+python .\plugins\codex-lyrics\tests\run_feed_tests.py
+```
+
+## 授權條款
+
+[MIT](LICENSE) © 2026 Janka55

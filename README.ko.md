@@ -1,0 +1,64 @@
+# Codex Lyrics
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Русский](README.ru.md)
+
+Codex를 백그라운드에서 실행하는 동안에도 각 대화의 진행 상황을 확인하세요. Windows에서 항상 위에 표시되는 작은 창이 연결 재시도, 작업 중단, 승인 대기 상태를 알려 줍니다.
+
+**[Windows x64용 다운로드](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [모든 릴리스](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ko-dark.png">
+  <img src="docs/screenshots/ko-light.png" alt="파일 변경, 연결 재시도, 완료된 작업과 우클릭 메뉴를 표시하는 Codex Lyrics" width="841">
+</picture>
+
+[밝은 테마](docs/screenshots/ko-light.png) · [어두운 테마](docs/screenshots/ko-dark.png)
+
+## 시작하기
+
+1. Windows 10 또는 11(x64)에서 Codex 데스크톱 앱에 로그인한 뒤 대화를 시작하세요.
+2. Releases에서 **CodexLyrics-Windows-x64.zip** 파일을 내려받아 전체 압축을 푸세요. `CodexLyrics` 폴더에서 `plugins/codex-lyrics/CodexLyrics.exe`를 실행하세요. 실행 파일은 디지털 서명이 없으며 소스 코드 압축 파일은 직접 빌드해야 합니다.
+3. 기본값은 대화 한 개이며 12초 동안 활동이 없으면 창이 숨겨집니다. 새 작업을 시작하거나 시스템 트레이의 파형 아이콘을 클릭하면 다시 표시됩니다.
+
+## 사용 방법
+
+- 행을 클릭하면 해당 대화가 열립니다. 마우스를 올리면 자동 전환이 멈춥니다. 휠을 돌려 현재 메시지, 명령 출력 또는 파일 변경 내역을 읽을 수 있습니다.
+- 가운데를 드래그해 창을 옮기고 양쪽 가장자리를 드래그해 너비를 조절하세요. 마우스 오른쪽 버튼을 클릭하면 최대 표시 개수, 전환 간격, 불투명도, 언어, 테마를 설정할 수 있습니다.
+- 실행 중인 작업은 글자 위로 빛이 왼쪽에서 오른쪽으로 흐릅니다. 녹색과 빨간색 숫자는 파일에서 추가하거나 삭제한 줄 수입니다. 연결을 재시도하면 빨간 아이콘이 깜박입니다. 완료된 대화는 읽기 전까지만 표시됩니다.
+
+> **화면을 공유하기 전에**
+>
+> 메시지와 경로, 명령 및 출력에 민감한 정보가 있을 수 있습니다. **대화 내용 숨기기**를 켜도 제목은 보입니다. 모두 숨기려면 시스템 트레이로 최소화하세요.
+
+## 작동 방식
+
+독립적으로 개발한 도구입니다. 로컬 Codex 기록과 상태 로그를 읽기 전용으로 열며 모델을 호출하거나 대화를 업로드하지 않습니다. 메시지는 Codex가 저장한 뒤에 표시될 수 있으며 앱 업데이트로 데이터 형식이 달라질 수 있습니다.
+
+## 선택 사항
+
+오버레이를 단독으로 사용할 수 있습니다. Codex 대화에서 제어하려면 압축을 푼 뒤 `.agents`와 `plugins`가 있는 폴더에서 다음 명령을 실행하고 해당 폴더를 그대로 유지하세요.
+
+```powershell
+codex plugin marketplace add .
+codex plugin add codex-lyrics@lyrics-local
+```
+
+Microsoft Store 버전의 Codex와 함께 시작하려면 플러그인 폴더에서 `.\FollowCodex.ps1`을 실행해 현재 사용자용 시작 작업을 등록하세요. 폴더 이동 또는 삭제 전에 `.\FollowCodex.ps1 -Disable`을 실행하세요.
+
+## 소스에서 빌드하기
+
+Windows x64에서 저장소 루트를 열고 PowerShell로 다음 명령을 실행하세요. 빌드에는 .NET Framework 컴파일러를 사용하며 Python 3은 테스트에만 필요합니다.
+
+```powershell
+.\plugins\codex-lyrics\Build.ps1
+.\plugins\codex-lyrics\CodexLyrics.exe
+```
+
+**테스트**
+
+```powershell
+python .\plugins\codex-lyrics\tests\run_feed_tests.py
+```
+
+## 라이선스
+
+[MIT](LICENSE) © 2026 Janka55

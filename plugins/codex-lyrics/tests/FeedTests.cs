@@ -228,6 +228,7 @@ internal static class FeedTests
     }
     static int Main(string[] args)
     {
+        Loc.Set("zh-CN"); // This fixture also checks that user text survives unchanged.
         PagerTests();
         FeedChecks(args[0]);
         ChangeChecks(args[0]);

@@ -21,20 +21,22 @@ namespace CodexFloat {
     static List<Entry> Sample() {
       var xs=new List<Entry>();
       Action<string,string,Kind,int> add=(name,line,k,elapsed)=>xs.Add(new Entry{Id=Guid.NewGuid().ToString(),Title=name,Detail=line,State=k,Updated=Clock.Now-elapsed*1000,Turn="1"});
-      add("修复窗口拖动","已修改 Overlay.cs · +19 −5",Kind.Active,2);
-      xs.Last().Edit=new EditStats("已修改 Overlay.cs",19,5);
-      add("检查部署环境","缺少环境变量，已暂停部署",Kind.Blocked,315);
-      add("移动端登录页","已通过 32 项登录流程测试。",Kind.Unread,1120);
+      var edit=new EditStats("Overlay.cs",19,5);
+      add("Window.tsx",edit.Text,Kind.Active,2);
+      xs.Last().Edit=edit;
+      add("build.yml",Loc.T("Blocked"),Kind.Blocked,315);
+      add("LoginTests.cs",Loc.T("Done"),Kind.Unread,1120);
       xs.Last().DurationMs=138000;
-      add("导出资源时遇到问题 · 这里是一个用于检查省略号的超长标题","无法连接到服务，请检查网络连接后重试。",Kind.Failed,135);
-      add("部署预览站点","有新的授权请求，请回到 Codex 确认",Kind.Approval,201);
-      add("更新帮助文档","文档转换已中断，已保留完成的部分",Kind.Stopped,2022);
+      add("assets/export/sprites/foreground/menu/preview/background-high-resolution.png",Loc.T("Connection failed. Check your network."),Kind.Failed,135);
+      add("staging.example.com",Loc.T("Waiting for your approval"),Kind.Approval,201);
+      add("README.md",Loc.T("Action interrupted"),Kind.Stopped,2022);
       return xs;
     }
     [STAThread] static void Main(string[] args) {
-      var app=new Application(); var data=Sample();
+      var app=new Application();
       if(args.Length>1){Theme.Root=args[1];Theme.Refresh();Loc.Apply("auto",Theme.Locale);}
       if(args.Length>2) Loc.Set(args[2]);
+      var data=Sample();
       var root=new StackPanel {Width=640,Background=new LinearGradientBrush(Color.FromRgb(229,237,242),Color.FromRgb(205,221,235),65)};
       bool all=args[0].Contains("full");
       bool withMenu=args[0].Contains("menu");

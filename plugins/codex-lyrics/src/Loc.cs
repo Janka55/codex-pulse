@@ -7,8 +7,8 @@ namespace CodexFloat
     // Only generated strings go through this catalog. Never translate message content.
     internal static partial class Loc
     {
-        internal static readonly string[] Codes={"zh-CN","zh-TW","en","ja","ko","ru"};
-        static readonly string[] Names={"简体中文","繁體中文","English","日本語","한국어","Русский"};
+        internal static readonly string[] Codes={"en","zh-CN","zh-TW","ja","ko","ru"};
+        static readonly string[] Names={"English","简体中文","繁體中文","日本語","한국어","Русский"};
         static readonly Dictionary<string,string[]> catalog=new Dictionary<string,string[]>(StringComparer.Ordinal);
         static volatile int current;
         [ThreadStatic] static int readLocale;
@@ -17,12 +17,12 @@ namespace CodexFloat
         internal static string Name(string code)
         {
             int i=Array.IndexOf(Codes,code);
-            return i<0?T("跟随 Codex"):Names[i];
+            return i<0?T("Follow Codex"):Names[i];
         }
         static Loc() { AddInterface();AddPreview();AddActions(); }
-        static void Add(string zh,string tw,string en,string ja,string ko,string ru)
+        static void Add(string en,string zh,string tw,string ja,string ko,string ru)
         {
-            catalog[zh]=new[]{zh,tw,en,ja,ko,ru};
+            catalog.Add(en,new[]{en,zh,tw,ja,ko,ru});
         }
         internal static string Normalize(string code)
         {

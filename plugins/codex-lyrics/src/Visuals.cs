@@ -120,10 +120,10 @@ namespace CodexFloat
             g.Children.Add(Symbol(path,col,1.75));
             return g;
         }
-        string TitleOf(Entry e) {return options.Private&&e.TitleFromPreview?Loc.T("未命名对话"):e.Title;}
+        string TitleOf(Entry e) {return options.Private&&e.TitleFromPreview?Loc.T("Untitled chat"):e.Title;}
         string DetailOf(Entry e)
         {
-            if(e.Thinking) return Loc.T("思考中");
+            if(e.Thinking) return Loc.T("Thinking");
             return e.Detail;
         }
         static double BodyFontSize {get {return Math.Min(14*Theme.Scale,15.5);}}
@@ -299,8 +299,8 @@ namespace CodexFloat
         string EmptyText()
         {
             if(error!=null) return error;
-            if(!loaded) return Loc.T("正在读取本地对话");
-            return Loc.T("暂无需要关注的对话");
+            if(!loaded) return Loc.T("Loading local chats");
+            return Loc.T("No chats need your attention");
         }
 
         static string Identity(string text)

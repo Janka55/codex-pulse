@@ -39,7 +39,7 @@ namespace CodexFloat
         double startWidth,resizeLimit;
         bool dragging;
         Entry pressedEntry;
-        static string Caption {get{return "Codex Lyrics · "+Loc.T("对话动态");}}
+        static string Caption {get{return "Codex Lyrics · "+Loc.T("Chat activity");}}
         public Overlay(Options o,Feed f)
         {
             options=o;feed=f;
@@ -224,7 +224,7 @@ namespace CodexFloat
                 Accept(data);
             } catch(Exception ex) {
                 if(!closing && ++failures>=3) {
-                    error=ex is FileNotFoundException||ex is DirectoryNotFoundException?Loc.T("未找到本地对话库，正在重试"):Loc.T("暂时无法读取对话，正在重试");
+                    error=ex is FileNotFoundException||ex is DirectoryNotFoundException?Loc.T("Local chat database not found. Retrying"):Loc.T("Can’t read chats. Retrying");
                     Accept(new List<Entry>());
                 }
             } finally {
@@ -247,7 +247,7 @@ namespace CodexFloat
             if(alert>=0) pager.Step(alert/pager.Size);
             items=next;
             activeFeed=items.Any(x=>x.State==Kind.Active || x.State==Kind.Retry || x.State==Kind.Waiting || x.State==Kind.Approval || x.State==Kind.Blocked);
-            if(tray!=null && (changed || tray.Text==Caption)) tray.Text="Codex Lyrics · "+Loc.T("{0} 条动态",items.Count);
+            if(tray!=null && (changed || tray.Text==Caption)) tray.Text="Codex Lyrics · "+Loc.T("Activity · {0}",items.Count);
             if(feed==null || IsVisible || menu!=null) Paint(changed);
             if((items.Count>0||error!=null) && !manualHide && !IsVisible && feed!=null) Show();
         }
@@ -310,7 +310,7 @@ namespace CodexFloat
                 panel.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
                 win.Left=Math.Max(area.Left*matrix.M11,Math.Min(win.Left,area.Right*matrix.M11-panel.DesiredSize.Width-3));
                 win.Top=Math.Max(area.Top*matrix.M22,Math.Min(win.Top,area.Bottom*matrix.M22-panel.DesiredSize.Height-3));
-                win.Title=Loc.T("对话浮窗设置");
+                win.Title=Loc.T("Overlay settings");
                 win.Content=panel;
             }));
         }
@@ -318,8 +318,8 @@ namespace CodexFloat
         {
             if(!Loc.Apply(options.Language,Theme.Locale)) return;
             Title=Caption;
-            if(tray!=null) tray.Text="Codex Lyrics · "+Loc.T("{0} 条动态",items.Count);
-            if(error!=null) error=Loc.T("暂时无法读取对话，正在重试");
+            if(tray!=null) tray.Text="Codex Lyrics · "+Loc.T("Activity · {0}",items.Count);
+            if(error!=null) error=Loc.T("Can’t read chats. Retrying");
             fingerprint=null;refreshTime=0;
             Paint(false);
             if(changes!=null&&!busy) Refresh();
@@ -345,7 +345,7 @@ namespace CodexFloat
             if(uri==null) return;
             try {Process.Start(new ProcessStartInfo(uri) {UseShellExecute=true});}
             catch(Exception) {
-                if(tray!=null) tray.ShowBalloonTip(2600,"Codex Lyrics",Loc.T("无法打开链接，请在桌面端查找此对话。"),Forms.ToolTipIcon.Warning);
+                if(tray!=null) tray.ShowBalloonTip(2600,"Codex Lyrics",Loc.T("Couldn’t open the link. Find the chat in the desktop app."),Forms.ToolTipIcon.Warning);
             }
         }
 
@@ -387,9 +387,9 @@ namespace CodexFloat
         Border ResetRow()
         {
             var row=new Border();
-            var confirm=MenuAction(Loc.T("确认恢复到出厂设置？"),"",()=> {
+            var confirm=MenuAction(Loc.T("Restore factory settings?"),"",()=> {
                 if(!RestoreDefaults()) {
-                    var notice=new ToolTip {Content=Loc.T("无法保存设置，请重试"),PlacementTarget=row,IsOpen=true};
+                    var notice=new ToolTip {Content=Loc.T("Couldn’t save settings. Try again."),PlacementTarget=row,IsOpen=true};
                     var timeout=new DispatcherTimer {Interval=TimeSpan.FromSeconds(3)};
                     timeout.Tick+=delegate {timeout.Stop();notice.IsOpen=false;};
                     timeout.Start();
@@ -397,7 +397,7 @@ namespace CodexFloat
             },color:"#FF8A93");
             confirm.Name="ConfirmReset";
             confirm.PreviewKeyDown+=(s,e)=>{if(e.IsRepeat && (e.Key==Key.Enter||e.Key==Key.Space)) e.Handled=true;};
-            var trigger=MenuAction(Loc.T("恢复出厂设置"),"",()=> {
+            var trigger=MenuAction(Loc.T("Restore defaults"),"",()=> {
                 row.Child=confirm;
                 confirm.Focus();
             });
@@ -417,8 +417,8 @@ namespace CodexFloat
         {
             var pages=Columns(99,0,99);
             Action<int> move=direction=>{if(pager.Pages>1) invoke(()=>Step(direction));};
-            var prev=MenuAction(Loc.T("上一页"),"",()=>move(-1));
-            var next=MenuAction(Loc.T("下一页"),"",()=>move(1),true);
+            var prev=MenuAction(Loc.T("Previous"),"",()=>move(-1));
+            var next=MenuAction(Loc.T("Next"),"",()=>move(1),true);
             var num=Text("",12,Dim,true);
             num.HorizontalAlignment=HorizontalAlignment.Center;
             Put(pages,0,prev);Put(pages,1,num);Put(pages,2,next);
@@ -447,8 +447,8 @@ namespace CodexFloat
             Action<FrameworkElement> setting=control=>list.Children.Add(new Border{Padding=new Thickness(11,0,11,0),Child=control});
 
             // Conversation
-            if(selected!=null) add(Loc.T("打开对话"),"↗",()=>Navigate(selected));
-            add(Loc.T("隐藏对话内容"),options.Private?"✓":"",()=>{options.Private=!options.Private;options.Save();Paint(false);});
+            if(selected!=null) add(Loc.T("Open chat"),"↗",()=>Navigate(selected));
+            add(Loc.T("Hide chat content"),options.Private?"✓":"",()=>{options.Private=!options.Private;options.Save();Paint(false);});
 
             // Pages and rotation
             line();
@@ -460,21 +460,21 @@ namespace CodexFloat
             line();
             setting(OpacitySlider());
             setting(ChoiceInput(
-                "ThemePicker", Loc.T("主题"), options.Appearance, new[]{"light","dark"},
-                x=>Loc.T(x=="light"?"亮色模式":x=="dark"?"深色模式":"跟随主题"), SetAppearance, refocus));
+                "ThemePicker", Loc.T("Theme"), options.Appearance, new[]{"light","dark"},
+                x=>Loc.T(x=="light"?"Light":x=="dark"?"Dark":"Match Codex"), SetAppearance, refocus));
             setting(ChoiceInput(
-                "LanguagePicker", Loc.T("语言"), options.Language, Loc.Codes, Loc.Name, SetLanguage, refocus));
+                "LanguagePicker", Loc.T("Language"), options.Language, Loc.Codes, Loc.Name, SetLanguage, refocus));
 
             // Visibility
             line();
-            add(Loc.T("空闲时自动收起"),!options.KeepVisible?"✓":"",()=>{options.KeepVisible=!options.KeepVisible;options.Save();emptyTime=Clock.Now;});
-            if(IsVisible || feed==null) add(Loc.T("收起到托盘"),"",()=>Command("hide"));
-            else add(Loc.T("显示浮窗"),"",()=>Command("show"));
+            add(Loc.T("Hide when idle"),!options.KeepVisible?"✓":"",()=>{options.KeepVisible=!options.KeepVisible;options.Save();emptyTime=Clock.Now;});
+            if(IsVisible || feed==null) add(Loc.T("Minimize to tray"),"",()=>Command("hide"));
+            else add(Loc.T("Show overlay"),"",()=>Command("show"));
 
             // Reset and quit
             line();
             list.Children.Add(ResetRow());
-            add(Loc.T("退出浮窗"),"",()=>Command("exit"));
+            add(Loc.T("Quit overlay"),"",()=>Command("exit"));
             return container;
         }
 
@@ -491,7 +491,7 @@ namespace CodexFloat
             panel.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
             double w=panel.DesiredSize.Width,h=panel.DesiredSize.Height;
             // A focusable window lets the numeric editor receive real keyboard input.
-            var win=new Window {Title=Loc.T("对话浮窗设置"),Tag=selected,WindowStyle=WindowStyle.None,AllowsTransparency=true,
+            var win=new Window {Title=Loc.T("Overlay settings"),Tag=selected,WindowStyle=WindowStyle.None,AllowsTransparency=true,
                 ShowInTaskbar=false,ResizeMode=ResizeMode.NoResize,Topmost=true,Background=Brushes.Transparent,
                 UseLayoutRounding=true,SnapsToDevicePixels=true,Content=panel,SizeToContent=SizeToContent.WidthAndHeight,
                 Left=Math.Max(area.Left*x,Math.Min(pos.X*x,area.Right*x-w-3)),

@@ -4,7 +4,7 @@
 
 將 Codex 切到背景後，仍能隨時查看工作進度。這個 Windows 置頂浮窗會顯示每段對話的最新動態，並在斷線重試、工作受阻或等待核准時提醒你。
 
-**[下載 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+**[下載 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-zh-TW.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [使用手冊](plugins/codex-lyrics/README.zh-TW.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-TW-dark.png">
@@ -15,8 +15,10 @@
 
 ## 快速開始
 
+安裝包的語言決定外掛市集說明和建議提示詞。所有版本都包含相同的六語浮窗。
+
 1. 在 Windows 10 或 11（x64）上開啟 Codex 桌面版，登入並開始對話。
-2. 從 Releases 下載 **CodexLyrics-Windows-x64.zip** 並完整解壓縮。進入 `CodexLyrics` 資料夾，按兩下 `plugins/codex-lyrics/CodexLyrics.exe`。程式未經數位簽章，原始碼壓縮檔須自行編譯。
+2. 從 Releases 下載 **CodexLyrics-Windows-x64-zh-TW.zip** 並完整解壓縮。進入 `CodexLyrics` 資料夾，按兩下 `plugins/codex-lyrics/CodexLyrics.exe`。程式未經數位簽章，原始碼壓縮檔須自行編譯。
 3. 預設顯示一段對話，閒置 12 秒後自動隱藏。啟動新工作或按一下系統匣的聲波圖示即可再次顯示。
 
 ## 操作方式

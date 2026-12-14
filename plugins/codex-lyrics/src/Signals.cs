@@ -14,7 +14,7 @@ namespace CodexFloat
             internal string Text {
                 get {
                     string attempt=Attempt>0 ? " "+Attempt+(Limit>=Attempt?"/"+Limit:"") : "";
-                    return Loc.T("连接中断，正在重试")+attempt;
+                    return Loc.T("Connection lost · Retrying")+attempt;
                 }
             }
         }
@@ -128,13 +128,13 @@ namespace CodexFloat
                     if(stream>compact && (phase=="reply" || phase=="thinking" || e.Replying || e.Thinking)) {
                         e.State=Kind.Active;e.Updated=stream;e.ActionStatus=null;e.Edit=null;e.ItemOrdinal=null;
                         e.Thinking=phase=="thinking";e.Replying=phase=="reply";e.Progress=progress;
-                        e.Detail=e.Replying?Loc.T("正在回复"):e.Thinking?Loc.T("思考中"):Loc.T("正在处理本轮请求");
+                        e.Detail=e.Replying?Loc.T("Replying"):e.Thinking?Loc.T("Thinking"):Loc.T("Processing your request");
                         e.Token=phase+"|"+stream;changed=true;continue;
                     }
                     if(compact==0) continue;
                     changed=true;
                     e.State=Kind.Active;e.Thinking=false;e.Replying=false;e.Edit=null;e.ItemOrdinal=null;e.Updated=compact;e.ActionStatus=null;
-                    e.Detail=Loc.T("正在压缩上下文");
+                    e.Detail=Loc.T("Compacting context");
                     e.Token="compact|"+compact;
                 }
             } finally {if(logs!=null) logs.Dispose();}

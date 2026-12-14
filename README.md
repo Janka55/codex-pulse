@@ -4,7 +4,7 @@
 
 Keep an eye on Codex without switching windows. This small, always-on-top overlay for Windows shows the latest activity from each chat and flags connection retries, blocked tasks, and requests for approval.
 
-**[Download for Windows x64](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [All releases](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+**[Download for Windows x64](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [All releases](https://github.com/Janka55/codex-lyrics/releases) · [User guide](plugins/codex-lyrics/README.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en-dark.png">
@@ -14,6 +14,8 @@ Keep an eye on Codex without switching windows. This small, always-on-top overla
 [Light](docs/screenshots/en-light.png) · [Dark](docs/screenshots/en-dark.png)
 
 ## Get started
+
+The ZIP language sets the marketplace listing and starter prompts. All packages include the same six-language overlay.
 
 1. Open the Codex desktop app on Windows 10 or 11 (x64), sign in, and start a chat.
 2. Download **CodexLyrics-Windows-x64.zip** from Releases and extract the whole folder. Open `CodexLyrics` and run `plugins/codex-lyrics/CodexLyrics.exe`. The executable is unsigned. The source archives require a build.

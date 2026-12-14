@@ -1,6 +1,6 @@
 interface:
-  display_name: "对话浮窗"
-  short_description: "在 Windows 桌面轮播最新工作进度"
-  default_prompt: "显示我的 Codex 对话浮窗。"
+  display_name: "Codex Lyrics · Chat overlay"
+  short_description: "Track Codex chats on Windows"
+  default_prompt: "Show my Codex chat overlay."
 policy:
   allow_implicit_invocation: true

@@ -4,7 +4,7 @@
 
 把 Codex 放到后台，也能看到任务在做什么。这个 Windows 置顶浮窗逐条展示对话的最新动态，遇到断网重试、阻塞或等待审批时会提醒你。
 
-**[下载 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+**[下载 Windows x64 版](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-zh-CN.zip)** · [所有版本](https://github.com/Janka55/codex-lyrics/releases) · [使用手册](plugins/codex-lyrics/README.zh-CN.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-CN-dark.png">
@@ -15,8 +15,10 @@
 
 ## 快速开始
 
+安装包语言决定插件市场文案和推荐提示词。所有安装包都包含同一个支持六种语言的浮窗。
+
 1. 在 Windows 10 或 11（x64）上打开 Codex 桌面端，登录并发起一次对话。
-2. 从 Releases 下载 **CodexLyrics-Windows-x64.zip** 并完整解压。进入 `CodexLyrics` 目录，双击 `plugins/codex-lyrics/CodexLyrics.exe`。程序未签名，源码压缩包需要自行编译。
+2. 从 Releases 下载 **CodexLyrics-Windows-x64-zh-CN.zip** 并完整解压。进入 `CodexLyrics` 目录，双击 `plugins/codex-lyrics/CodexLyrics.exe`。程序未签名，源码压缩包需要自行编译。
 3. 默认显示一条对话，空闲 12 秒后自动收起。启动新任务或点击系统托盘中的声波图标即可唤起。
 
 ## 怎么用

@@ -181,9 +181,9 @@ namespace CodexFloat
 
         FrameworkElement IntervalInput()
         {
-            return NumberInput(options.Seconds,3600,Loc.T("轮播间隔（秒）"),
-                Loc.T("减少一秒"),Loc.T("增加一秒"),Loc.T("输入 1 到 3600 秒，按上下键微调"),
-                Loc.T("轮播间隔（秒）"),delegate(int seconds) {
+            return NumberInput(options.Seconds,3600,Loc.T("Interval (s)"),
+                Loc.T("Subtract one second"),Loc.T("Add one second"),Loc.T("Enter 1–3600 seconds. Use ↑ or ↓ to adjust."),
+                Loc.T("Interval (s)"),delegate(int seconds) {
                     options.Seconds=seconds;
                     ResetTimer();
                     options.Save();
@@ -192,9 +192,9 @@ namespace CodexFloat
 
         FrameworkElement LimitInput()
         {
-            return NumberInput(options.MaxRows,99,Loc.T("最多显示（条）"),
-                Loc.T("减少一条"),Loc.T("增加一条"),Loc.T("输入 1 到 99 条，超出屏幕高度时自动分页"),
-                Loc.T("同时显示的对话数"),ChangeLimit);
+            return NumberInput(options.MaxRows,99,Loc.T("Max visible rows"),
+                Loc.T("Remove one row"),Loc.T("Add one row"),Loc.T("Enter 1–99. Extra rows move to the next page."),
+                Loc.T("Maximum visible chats"),ChangeLimit);
         }
 
         // Keep translated labels on one line, shrinking only if the font or text is unusually wide.
@@ -367,7 +367,7 @@ namespace CodexFloat
         {
             var row=Columns(0,-1,SettingControlWidth);
             row.Height=40;
-            Put(row,0,SettingLabel(Loc.T("不透明度"),118));
+            Put(row,0,SettingLabel(Loc.T("Opacity"),118));
             var slider=new Slider {
                 Template=(ControlTemplate)MenuTemplates["Opacity"], Height=28,
                 Minimum=30, Maximum=100, SmallChange=Options.OpacityStep,
@@ -375,7 +375,7 @@ namespace CodexFloat
                 IsSnapToTickEnabled=true, Value=Options.SnapOpacity(options.Alpha*100),
                 VerticalAlignment=VerticalAlignment.Center, FocusVisualStyle=null, Cursor=Cursors.Hand
             };
-            AutomationProperties.SetName(slider,Loc.T("不透明度（百分比）"));
+            AutomationProperties.SetName(slider,Loc.T("Opacity in percent"));
             var readout=Text(slider.Value+"%",12.5,Mint,true);
             readout.RenderTransform=new TranslateTransform(0,-1);
             readout.HorizontalAlignment=HorizontalAlignment.Right;

@@ -1,0 +1,80 @@
+{
+  "en": {
+    "marketplace": "Codex Lyrics · Local plugins",
+    "displayName": "Codex Lyrics · Chat overlay",
+    "shortDescription": "Track Codex chats on Windows",
+    "description": "Show or hide the Codex Lyrics overlay on Windows, set the number of visible chats, and change the interface language.",
+    "longDescription": "Click a row to open the chat. Right-click to adjust the number of rows, rotation interval, and opacity. The overlay follows the language and theme of Codex by default.",
+    "defaultPrompt": [
+      "Show my Codex chat overlay.",
+      "Show up to three chats at a time.",
+      "Match the overlay language to Codex."
+    ],
+    "hook": "Record when a chat requests permission. This hook never approves or denies a request."
+  },
+  "zh-CN": {
+    "marketplace": "Codex Lyrics · 本地插件",
+    "displayName": "Codex Lyrics · 对话浮窗",
+    "shortDescription": "在桌面轮播值得关注的 Codex 对话",
+    "description": "在 Windows 上显示或收起 Codex Lyrics 对话浮窗，调整最多显示条数和界面语言。",
+    "longDescription": "单击一行打开对应对话。右键设置最多显示条数、轮播间隔和不透明度。浮窗默认跟随 Codex 的语言和主题。",
+    "defaultPrompt": [
+      "打开 Codex 对话浮窗",
+      "把浮窗设为同时最多显示 3 条",
+      "让浮窗语言跟随 Codex"
+    ],
+    "hook": "仅记录对话请求授权的时间。此钩子不会批准或拒绝请求。"
+  },
+  "zh-TW": {
+    "marketplace": "Codex Lyrics · 本機外掛",
+    "displayName": "Codex Lyrics · 對話浮窗",
+    "shortDescription": "在桌面輪播需要留意的 Codex 對話",
+    "description": "在 Windows 顯示或隱藏 Codex Lyrics 對話浮窗，設定顯示筆數上限及介面語言。",
+    "longDescription": "按一下任一列即可開啟對應的對話。按右鍵可設定顯示筆數上限、輪播間隔與不透明度。浮窗預設跟隨 Codex 的語言和佈景主題。",
+    "defaultPrompt": [
+      "開啟 Codex 對話浮窗",
+      "將浮窗設為最多同時顯示 3 則對話",
+      "讓浮窗語言跟隨 Codex"
+    ],
+    "hook": "僅記錄對話要求授權的時間。此掛鉤不會核准或拒絕要求。"
+  },
+  "ja": {
+    "marketplace": "Codex Lyrics · ローカルプラグイン",
+    "displayName": "Codex Lyrics · チャット表示",
+    "shortDescription": "デスクトップで Codex の進捗を確認",
+    "description": "Windows で Codex Lyrics の表示と非表示を切り替え、チャットの表示件数や言語を設定します。",
+    "longDescription": "行をクリックするとチャットが開きます。右クリックで表示件数、切替間隔、不透明度を設定できます。初期設定では Codex の言語とテーマに従います。",
+    "defaultPrompt": [
+      "Codex のチャットをフロート表示して",
+      "同時に表示するチャットを最大 3 件にして",
+      "表示言語を Codex に合わせて"
+    ],
+    "hook": "チャットで権限が要求された時刻だけを記録します。このフックは要求を承認したり拒否したりしません。"
+  },
+  "ko": {
+    "marketplace": "Codex Lyrics · 로컬 플러그인",
+    "displayName": "Codex Lyrics · 대화 오버레이",
+    "shortDescription": "데스크톱에서 Codex 진행 상황 확인",
+    "description": "Windows에서 Codex Lyrics 오버레이를 표시하거나 숨기고 대화 수와 표시 언어를 설정합니다.",
+    "longDescription": "행을 클릭하면 대화가 열립니다. 마우스 오른쪽 버튼을 클릭하면 표시할 대화 수, 전환 간격, 불투명도를 설정할 수 있습니다. 기본 언어와 테마는 Codex 설정을 따릅니다.",
+    "defaultPrompt": [
+      "Codex 대화 오버레이를 열어 줘",
+      "대화를 한 번에 최대 3개까지 보여 줘",
+      "오버레이 언어를 Codex에 맞춰 줘"
+    ],
+    "hook": "대화에서 권한을 요청한 시각만 기록합니다. 이 훅은 요청을 승인하거나 거부하지 않습니다."
+  },
+  "ru": {
+    "marketplace": "Codex Lyrics · Локальные плагины",
+    "displayName": "Codex Lyrics · Панель чатов",
+    "shortDescription": "Чаты Codex поверх окон",
+    "description": "Показать или скрыть панель Codex Lyrics в Windows, настроить число видимых чатов и язык интерфейса.",
+    "longDescription": "Нажмите на строку, чтобы открыть чат. Правой кнопкой мыши откройте меню для настройки числа строк, интервала и непрозрачности. По умолчанию панель использует язык и тему Codex.",
+    "defaultPrompt": [
+      "Покажи панель чатов Codex.",
+      "Показывай до трёх чатов одновременно.",
+      "Используй на панели язык Codex."
+    ],
+    "hook": "Хук отмечает время запроса разрешения в чате. Он не одобряет и не отклоняет запросы."
+  }
+}

@@ -27,8 +27,9 @@ jobs:
         with:
           name: windows-x64
           path: |
-            dist/CodexLyrics-Windows-x64.zip
+            dist/CodexLyrics-Windows-x64*.zip
             dist/SHA256SUMS.txt
+            dist/release.md
           if-no-files-found: error
           retention-days: 3
 
@@ -47,10 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" CodexLyrics-Windows-x64.zip SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" CodexLyrics-Windows-x64*.zip SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "Codex Lyrics $GITHUB_REF_NAME" \
-            --notes "Windows 10/11 x64 · MIT
-
-          Download **CodexLyrics-Windows-x64.zip**, extract the entire folder, and run \`plugins/codex-lyrics/CodexLyrics.exe\`. The executable is unsigned. The source archives require a build.
-
-          下载 **CodexLyrics-Windows-x64.zip** 并完整解压，双击 \`plugins/codex-lyrics/CodexLyrics.exe\`。程序未签名，源码压缩包需要自行编译。"
+            --notes-file release.md

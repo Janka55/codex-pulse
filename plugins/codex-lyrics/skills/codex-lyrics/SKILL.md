@@ -1,22 +1,33 @@
 ---
 name: codex-lyrics
-description: "在 Windows 上显示或收起 Codex Lyrics 对话浮窗，调整最大条数和界面语言。Control the desktop chat overlay, visible rows and language. 對話浮窗、チャットの進捗、대화 활동、активность чатов."
+description: "Show or hide the Codex Lyrics overlay on Windows, set the number of visible chats, and change the interface language."
 ---
 
-# 控制本地对话浮窗
+# Codex Lyrics
 
-如果用户只是在问功能或使用方法，直接作答。要控制浮窗，使用 PowerShell 的 Start-Process 启动本技能目录上两级的 CodexLyrics.exe。先从本 SKILL.md 的绝对路径定位安装目录，不要依赖当前项目的目录。仅用下面与请求匹配的固定参数，不传入用户文本。
+Respond in the user's language. For questions about behavior or setup, explain the relevant steps without launching the overlay. For a control request, resolve `CodexLyrics.exe` two directories above the installed directory containing this SKILL.md. Use the absolute path and PowerShell `Start-Process`.
 
-| 请求 | 参数 |
+| Request | Arguments |
 | --- | --- |
-| 显示，保留偏好 | --show |
-| 设置最多显示的条数 | --rows N，N 取 1 至 99 的整数 |
-| 自动跟随 Codex 语言 | --language auto |
-| 简中、繁中、英语、日语、韩语、俄语 | --language CODE，依次对应 zh-CN、zh-TW、en、ja、ko、ru |
-| 下一页 | --next |
-| 收起到托盘 | --hide |
-| 退出 | --exit |
+| Show the overlay with saved settings | `--show` |
+| Set the maximum number of chats per page | `--rows N` with an integer from 1 to 99 |
+| Follow the Codex language | `--language auto` |
+| Set the language | `--language CODE` |
+| Go to the next page | `--next` |
+| Minimize to the tray | `--hide` |
+| Quit | `--exit` |
 
-在需要显示浮窗的操作中用可见窗口，其他操作用隐藏的启动方式。这个程序有单实例控制，启动后无需等待它退出。用 Get-Process -Name CodexLyrics 验证运行状态。关闭时等候片刻确认退出。无需读取或复述对话正文。遇到应用无法启动时报告具体错误。
+Use only the listed arguments. Pass a validated number or language code as a separate argument. Never pass free-form user text. Show the window when requested and use hidden startup for background controls. The executable forwards commands to the running instance. Do not wait for the overlay to exit after launching. Verify with `Get-Process -Name CodexLyrics`, allowing a moment for shutdown when quitting. Report any specific launch error. There is no need to read chat contents.
 
-仅传递表中列出的参数，数字或语言代码应作为单独的参数。按照用户使用的语言回复。浮窗默认只显示一条对话，超出设置数量时按页轮播。左键单击一行即可打开对应对话，按住拖动可移动浮窗。右键菜单可翻页、设置条数、间隔、不透明度和语言。语言默认跟随 Codex，用户内容保留原文。「已完成」只列未读完成的对话。空闲 12 秒会自动收起，有新动态会再次显示。用户手动收起后，需主动唤起。详细说明见插件根目录 README.md。
+## Language codes and examples
+
+| Language | Code | Example |
+| --- | --- | --- |
+| English | `en` | Show my Codex chat overlay. |
+| 简体中文 | `zh-CN` | 打开 Codex 对话浮窗 |
+| 繁體中文 | `zh-TW` | 開啟 Codex 對話浮窗 |
+| 日本語 | `ja` | Codex のチャットをフロート表示して |
+| 한국어 | `ko` | Codex 대화 오버레이를 열어 줘 |
+| Русский | `ru` | Покажи панель чатов Codex. |
+
+The overlay shows one chat by default and rotates additional pages. Click a row to open the chat, drag to move, or right-click for settings. Completed chats appear while unread. Automatic hiding after 12 idle seconds ends when a new event arrives. If the user minimized the overlay manually, show it explicitly. For details, see the language links in the plugin's [guide](../../README.md).

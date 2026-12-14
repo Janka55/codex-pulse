@@ -119,7 +119,7 @@ namespace CodexFloat
         static string Tool(Map d)
         {
             string raw=S(d,"tool")!=""?S(d,"tool"):S(d,"name");
-            return raw!=""?raw:Loc.T("工具");
+            return raw!=""?raw:Loc.T("Tool");
         }
         static string Web(Map d)
         {
@@ -127,18 +127,18 @@ namespace CodexFloat
             string kind = Key(S(action,"type"));
             string location = S(action,"url");
             if (location == "") location = S(d,"url");
-            if (kind=="openpage" || kind=="open") return location!=""?location:Loc.T("查看网页");
+            if (kind=="openpage" || kind=="open") return location!=""?location:Loc.T("Open web page");
             if (kind == "findinpage" || kind == "find")
             {
                 string pattern = Description(S(action,"pattern"),55);
-                if(pattern=="") return location==""?Loc.T("查看网页"):location;
+                if(pattern=="") return location==""?Loc.T("Open web page"):location;
                 return pattern;
             }
             string query = S(action,"query");
             if (query == "") query = S(d,"query");
             if (query == "" && List(action,"queries").Count > 0) query = List(action,"queries")[0] as string;
             query = Description(query,105);
-            return query == "" ? Loc.T("搜索网络资料") : query;
+            return query == "" ? Loc.T("Search the web") : query;
         }
         static string Action(string type, Map d)
         {
@@ -146,20 +146,20 @@ namespace CodexFloat
             {
                 case "commandexecution": case "shellexecution": case "execcommand": return Command(d);
                 case "dynamictoolcall": case "mcptoolcall": case "toolcall": case "functioncall": case "customtoolcall": return Tool(d);
-                case "collabagenttoolcall": return S(d,"tool")==""?Loc.T("子任务"):Tool(d);
+                case "collabagenttoolcall": return S(d,"tool")==""?Loc.T("Subtask"):Tool(d);
                 case "imageview": case "viewimage":
                     string file = FileLabel(S(d,"path"));
-                    return !Regex.IsMatch(file,@"(?i)\.(?:png|jpe?g|bmp|webp|gif|svg|avif)$") ? Loc.T("查看图片") : file;
-                case "imagegeneration": case "imagegenerationcall": case "imagegen": return Loc.T("生成图片");
+                    return !Regex.IsMatch(file,@"(?i)\.(?:png|jpe?g|bmp|webp|gif|svg|avif)$") ? Loc.T("View image") : file;
+                case "imagegeneration": case "imagegenerationcall": case "imagegen": return Loc.T("Generate image");
                 case "websearch": case "websearchcall": return Web(d);
-                case "contextcompaction": case "compaction": return Loc.T("压缩上下文");
+                case "contextcompaction": case "compaction": return Loc.T("Compact context");
                 case "fileupload": case "attachment": case "fileattachment":
                     string attachment = FileLabel(S(d,"filename"));
                     if (attachment == "") attachment = FileLabel(S(d,"name"));
-                    return attachment == "" ? Loc.T("处理附件") : attachment;
-                case "audio": case "transcription": return Loc.T("转写音频");
-                case "videogeneration": return Loc.T("生成视频");
-                case "sleep": return Loc.T("等待下一次检查");
+                    return attachment == "" ? Loc.T("Process attachment") : attachment;
+                case "audio": case "transcription": return Loc.T("Transcribe audio");
+                case "videogeneration": return Loc.T("Generate video");
+                case "sleep": return Loc.T("Wait for next check");
                 default: return null;
             }
         }
@@ -176,13 +176,13 @@ namespace CodexFloat
             Map d = Parse(json);
             string type = Kind(itemType, d);
             if (type == "reasoning" || type == "functioncalloutput" || type=="hookprompt") return null;
-            if(Hidden(d)) return Loc.T("〔已隐藏〕");
+            if(Hidden(d)) return Loc.T("[Hidden]");
             string state=Key(S(d,"status"));
             if(type=="dynamictoolcall" && Object.Equals(Get(d,"success"),false)) state="failed";
             switch(state) {
-                case "error": case "failed": outcome=Loc.T("操作失败");break;
-                case "cancelled": case "canceled": case "interrupted": outcome=Loc.T("操作已中断");break;
-                case "declined": case "denied": case "rejected": outcome=Loc.T("操作被拒绝");break;
+                case "error": case "failed": outcome=Loc.T("Action failed");break;
+                case "cancelled": case "canceled": case "interrupted": outcome=Loc.T("Action interrupted");break;
+                case "declined": case "denied": case "rejected": outcome=Loc.T("Action declined");break;
             }
             pending = Pending(type, d);
             if (pending != null) {
@@ -211,17 +211,17 @@ namespace CodexFloat
                 case "subagentactivity":
                     switch (Key(S(d, "kind")))
                     {
-                        case "completed": return Loc.T("子任务已完成");
-                        case "interrupted": return Loc.T("子任务已中断");
-                        case "started": return Loc.T("子任务已启动");
-                        case "interacted": return Loc.T("子任务有新消息");
-                        case "failed": return Loc.T("子任务执行失败");
-                        default: return Loc.T("子任务有新进展");
+                        case "completed": return Loc.T("Subtask complete");
+                        case "interrupted": return Loc.T("Subtask interrupted");
+                        case "started": return Loc.T("Subtask started");
+                        case "interacted": return Loc.T("New subtask message");
+                        case "failed": return Loc.T("Subtask failed");
+                        default: return Loc.T("Subtask updated");
                     }
-                case "enteredreviewmode": return Loc.T("正在审查代码");
-                case "exitedreviewmode": return Loc.T("代码审查结束");
+                case "enteredreviewmode": return Loc.T("Reviewing code");
+                case "exitedreviewmode": return Loc.T("Code review complete");
                 case "streamerror": case "error": case "retry": case "reconnecting":
-                    return Retrying(type,json)?Loc.T("连接中断，正在重试"):Error(json);
+                    return Retrying(type,json)?Loc.T("Connection lost · Retrying"):Error(json);
                 case "mcptoolcallprogress": case "toolprogress": case "progress":
                     return S(d,"message")!=""?S(d,"message"):S(d,"text")!=""?S(d,"text"):EventTitle(d);
                 case "commandexecutionoutputdelta": case "filechangeoutputdelta": return S(d,"delta");
@@ -241,10 +241,10 @@ namespace CodexFloat
             {
                 switch(state)
                 {
-                    case "completed": case "success": case "succeeded": return Loc.T("上下文已压缩");
-                    case "inprogress": case "running": case "started": return Loc.T("正在压缩上下文");
+                    case "completed": case "success": case "succeeded": return Loc.T("Context compacted");
+                    case "inprogress": case "running": case "started": return Loc.T("Compacting context");
                     case "":
-                        if(finished.HasValue) return Loc.T(finished.Value?"上下文已压缩":"正在压缩上下文");
+                        if(finished.HasValue) return Loc.T(finished.Value?"Context compacted":"Compacting context");
                         break;
                 }
             }
@@ -254,9 +254,9 @@ namespace CodexFloat
                 string title = ToolTitle(d);
                 if(title!="") return title;
             }
-            if(type=="sleep" && Ended(state)) return Loc.T("等待结束");
+            if(type=="sleep" && Ended(state)) return Loc.T("Wait finished");
             if((type=="contextcompaction" || type=="compaction") && (state=="failed" || state=="error"))
-                return Loc.T("{0}失败",Loc.T("压缩上下文"));
+                return Loc.T("Failed · {0}",Loc.T("Compact context"));
             if(type=="filechange" || type=="applypatch") return Files(d,out edit);
             string action=Action(type,d);
             if(!String.IsNullOrWhiteSpace(action)) return action;
@@ -293,17 +293,17 @@ namespace CodexFloat
             string original=S(Obj(data,"error")??data,"message");
             if(!String.IsNullOrWhiteSpace(original)) return original;
             string reason=ErrorKey(errorJson);
-            if(reason.Contains("responsetoomanyfailedattempts")) return Loc.T("多次重连失败，请检查网络");
-            if (reason.Contains("usagelimit") || reason.Contains("quota")) return Loc.T("可用额度已用完");
-            if (reason.Contains("ratelimit") || reason.Contains("429")) return Loc.T("请求过于频繁，请稍后重试");
-            if (reason.Contains("contextwindow") || reason.Contains("contextlength")) return Loc.T("对话内容超出上下文长度限制");
-            if (reason.Contains("unauthorized") || reason.Contains("401") || reason.Contains("authentication")) return Loc.T("登录状态失效，请重新登录");
-            if (reason.Contains("permission") || reason.Contains("forbidden") || reason.Contains("403")) return Loc.T("权限不足，请检查授权");
-            if (reason.Contains("timeout") || reason.Contains("timed out")) return Loc.T("请求超时，请重试");
-            if (reason.Contains("network") || reason.Contains("connect") || reason.Contains("stream") || reason.Contains("http")) return Loc.T("连接出现问题，请检查网络");
-            if (reason.Contains("sandbox")) return Loc.T("本地执行环境出现异常");
-            if (reason.Contains("server") || reason.Contains("overloaded")) return Loc.T("服务暂时不可用，请稍后重试");
-            return Loc.T("本轮执行失败，请打开对话查看详情");
+            if(reason.Contains("responsetoomanyfailedattempts")) return Loc.T("Reconnect attempts failed · Check your network");
+            if (reason.Contains("usagelimit") || reason.Contains("quota")) return Loc.T("Usage limit reached");
+            if (reason.Contains("ratelimit") || reason.Contains("429")) return Loc.T("Too many requests. Try again later.");
+            if (reason.Contains("contextwindow") || reason.Contains("contextlength")) return Loc.T("Conversation exceeds the context limit");
+            if (reason.Contains("unauthorized") || reason.Contains("401") || reason.Contains("authentication")) return Loc.T("Session expired. Sign in again.");
+            if (reason.Contains("permission") || reason.Contains("forbidden") || reason.Contains("403")) return Loc.T("Access denied. Check permissions.");
+            if (reason.Contains("timeout") || reason.Contains("timed out")) return Loc.T("Request timed out. Try again.");
+            if (reason.Contains("network") || reason.Contains("connect") || reason.Contains("stream") || reason.Contains("http")) return Loc.T("Connection failed. Check your network.");
+            if (reason.Contains("sandbox")) return Loc.T("Local environment error");
+            if (reason.Contains("server") || reason.Contains("overloaded")) return Loc.T("Service unavailable. Try again later.");
+            return Loc.T("Turn failed. Open the chat for details.");
         }
     }
 }

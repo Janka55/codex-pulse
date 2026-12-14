@@ -16,6 +16,7 @@ namespace CodexFloat
         }
         static void Main()
         {
+            Loc.Set("zh-CN"); // This fixture also checks that user text survives unchanged.
             Is("正在检查 __init__.py · 2*3*4",Preview.Format("agentMessage","{\"text\":\"正在检查 __init__.py · 2*3*4\"}"));
             Is("已完成检查",Preview.Format("agentMessage","{\"text\":\"已完成检查\",\"status\":\"completed\"}"));
             Is("pwsh.exe private",Preview.Format("commandExecution","{\"title\":\"Update scripts\",\"command\":\"pwsh.exe private\",\"durationMs\":5000}"));

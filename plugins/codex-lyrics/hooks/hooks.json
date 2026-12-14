@@ -1,5 +1,5 @@
 {
-  "description": "仅记录授权请求的对话和轮次时间标记，不作审批决定。",
+  "description": "Record when a chat requests permission. This hook never approves or denies a request.",
   "hooks": {
     "PermissionRequest": [
       {

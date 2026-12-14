@@ -4,7 +4,7 @@
 
 Codex をバックグラウンドで動かしたまま、各チャットの進捗を確認できます。Windows の最前面に小さなウィンドウを表示し、接続の再試行、作業の停止、承認待ちを知らせます。
 
-**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [リリース一覧](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-ja.zip)** · [リリース一覧](https://github.com/Janka55/codex-lyrics/releases) · [使い方](plugins/codex-lyrics/README.ja.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ja-dark.png">
@@ -15,8 +15,10 @@ Codex をバックグラウンドで動かしたまま、各チャットの進�
 
 ## 使い始める
 
+ZIP の言語はプラグイン一覧の説明とプロンプト例に適用されます。どの版でも同じ6言語を選べます。
+
 1. Windows 10 または 11（x64）で Codex デスクトップアプリにサインインし、チャットを開始します。
-2. Releases から **CodexLyrics-Windows-x64.zip** をダウンロードし、すべて展開します。`CodexLyrics` フォルダーを開き、`plugins/codex-lyrics/CodexLyrics.exe` を実行します。実行ファイルは未署名です。ソースコード版はビルドが必要です。
+2. Releases から **CodexLyrics-Windows-x64-ja.zip** をダウンロードし、すべて展開します。`CodexLyrics` フォルダーを開き、`plugins/codex-lyrics/CodexLyrics.exe` を実行します。実行ファイルは未署名です。ソースコード版はビルドが必要です。
 3. 初期設定では 1 件ずつ表示し、12 秒間動きがないと自動的に隠れます。新しいタスクを開始するか、通知領域の波形アイコンをクリックすると再表示できます。
 
 ## 基本操作

@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Lyrics")]
 [assembly: AssemblyDescription("Codex Lyrics for Windows")]
-[assembly: AssemblyVersion("1.5.4.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
 
 namespace CodexFloat
 {
@@ -102,6 +102,9 @@ namespace CodexFloat
             host.EnableRaisingEvents=true;
         }
 
+        // Keep the command IDs compatible with already running 1.5.x instances.
+        static readonly string[] WireCodes={"zh-CN","zh-TW","en","ja","ko","ru"};
+
         [STAThread] static int Main(string[] args)
         {
             string op=args.Length==0?"show":args[0].TrimStart('-').ToLowerInvariant();
@@ -117,7 +120,7 @@ namespace CodexFloat
             if(op=="rows" && (args.Length!=2 || !int.TryParse(args[1],out input) || input<1 || input>99)) return 2;
             if(op=="language") {
                 if(args.Length!=2 || (args[1]!="auto" && Loc.Option(args[1])=="auto")) return 2;
-                input=Array.IndexOf(Loc.Codes,args[1])+1;
+                input=Array.IndexOf(WireCodes,args[1])+1;
             }
             bool first;
             using(var single=new Mutex(true,Prefix+"Owner",out first))
@@ -167,7 +170,7 @@ namespace CodexFloat
                                     if(verb=="rows") win.ChangeLimit(values.ReadInt32(0));
                                     else if(verb=="language") {
                                         int n=values.ReadInt32(4);
-                                        if(n>=0&&n<=Loc.Codes.Length) win.SetLanguage(n==0?"auto":Loc.Codes[n-1]);
+                                        if(n>=0&&n<=WireCodes.Length) win.SetLanguage(n==0?"auto":WireCodes[n-1]);
                                     }
                                     win.Command(verb);
                                 }));

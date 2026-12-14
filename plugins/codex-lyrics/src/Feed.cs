@@ -34,15 +34,15 @@ namespace CodexFloat
             get
             {
                 switch(State) {
-                    case Kind.Retry: return Loc.T("正在重连");
-                    case Kind.Approval: return Loc.T("待审批");
-                    case Kind.Waiting: return Loc.T("待回复");
-                    case Kind.Blocked: return Loc.T("已阻塞");
-                    case Kind.Failed: return Loc.T("异常");
-                    case Kind.Quiet: return Loc.T("待检查");
-                    case Kind.Unread: return Loc.T("已完成");
-                    case Kind.Stopped: return Loc.T("已中断");
-                    default: return Replying?Loc.T("正在回复"):Thinking?Loc.T("思考中"):ActionStatus??(Recovered?Loc.T("已恢复"):Loc.T("进行中"));
+                    case Kind.Retry: return Loc.T("Reconnecting");
+                    case Kind.Approval: return Loc.T("Approval");
+                    case Kind.Waiting: return Loc.T("Your reply");
+                    case Kind.Blocked: return Loc.T("Blocked");
+                    case Kind.Failed: return Loc.T("Error");
+                    case Kind.Quiet: return Loc.T("Check");
+                    case Kind.Unread: return Loc.T("Done");
+                    case Kind.Stopped: return Loc.T("Stopped");
+                    default: return Replying?Loc.T("Replying"):Thinking?Loc.T("Thinking"):ActionStatus??(Recovered?Loc.T("Resumed"):Loc.T("Working"));
                 }
             }
         }
@@ -60,11 +60,11 @@ namespace CodexFloat
         public static string Ago(long stamp)
         {
             long d = Math.Max(0,Now-stamp);
-            if (d < 3000) return Loc.T("刚刚");
-            if (d < Minute) return Loc.T("{0} 秒前",d/1000);
-            if (d < 60*Minute) return Loc.T("{0} 分钟前",d/Minute);
-            if (d < Day) return Loc.T("{0} 小时前",d/(60*Minute));
-            return Loc.T("{0} 天前",d/Day);
+            if (d < 3000) return Loc.T("Just now");
+            if (d < Minute) return Loc.T("{0}s ago",d/1000);
+            if (d < 60*Minute) return Loc.T("{0}m ago",d/Minute);
+            if (d < Day) return Loc.T("{0}h ago",d/(60*Minute));
+            return Loc.T("{0}d ago",d/Day);
         }
         public static string LocalTime(long stamp)
         {
@@ -75,12 +75,12 @@ namespace CodexFloat
         public static string Duration(long ms)
         {
             if(ms<=0 || ms>MaxStamp) return "";
-            if(ms<1000) return Loc.T("用时不足 1 秒");
+            if(ms<1000) return Loc.T("Took <1 s");
             long seconds=ms/1000;
-            string value=seconds<60 ? Loc.T("{0} 秒",seconds) :
-                seconds<3600 ? Loc.T("{0} 分 {1} 秒",seconds/60,seconds%60) :
-                Loc.T("{0} 小时 {1} 分 {2} 秒",seconds/3600,seconds/60%60,seconds%60);
-            return Loc.T("用时 {0}",value);
+            string value=seconds<60 ? Loc.T("{0} s",seconds) :
+                seconds<3600 ? Loc.T("{0} min {1} s",seconds/60,seconds%60) :
+                Loc.T("{0} h {1} min {2} s",seconds/3600,seconds/60%60,seconds%60);
+            return Loc.T("Took {0}",value);
         }
     }
 
@@ -251,7 +251,7 @@ namespace CodexFloat
         void Describe(Entry e, ReadDb history,bool live)
         {
             var u=Events(history,e,live);
-            e.Detail=u.Body??(live?Loc.T("正在处理本轮请求"):Loc.T("任务已结束，点击打开对话"));
+            e.Detail=u.Body??(live?Loc.T("Processing your request"):Loc.T("Task ended. Click to open the chat."));
             e.Token=u.Token;e.Edit=u.Edit;e.ActionStatus=u.ActionStatus;
             e.ItemOrdinal=u.ItemOrdinal;
             e.Progress=u.Progress;e.RetrySince=u.Retry;
@@ -260,17 +260,17 @@ namespace CodexFloat
             var stamp=Math.Max(Approval.Stamp(local,e.Id,e.Turn),Approval.Stamp(Path.Combine(local,"approvals"),e.Id,e.Turn));
             if(stamp>0 && stamp>=e.Updated && Clock.Now-stamp<Clock.Day) {
                 e.State=Kind.Approval;e.Edit=null;e.ItemOrdinal=null;
-                e.Detail=Loc.T("有新的授权请求，请回到 Codex 确认");e.Updated=stamp;
+                e.Detail=Loc.T("Review a new permission request in Codex");e.Updated=stamp;
             } else if(!String.IsNullOrEmpty(u.Question)) {
                 e.State=u.Question==Preview.ApprovalHint?Kind.Approval:Kind.Waiting;
                 if(u.Body==null) e.Detail=u.Question;
             } else if(e.State==Kind.Blocked) {
-                e.Detail=u.Body??Loc.T("请返回对话查看阻塞原因");
+                e.Detail=u.Body??Loc.T("Open the chat to see what’s blocking progress");
             } else if(e.State==Kind.Active && e.Updated<Clock.Now-4*Clock.Minute) {
-                e.State=Kind.Quiet;e.Detail=Loc.T("长时间未更新");e.Edit=null;e.ItemOrdinal=null;
+                e.State=Kind.Quiet;e.Detail=Loc.T("No recent updates");e.Edit=null;e.ItemOrdinal=null;
             }
             e.Thinking=u.Thinking && e.State==Kind.Active;
-            if(e.Thinking) e.Detail=Loc.T("思考中");
+            if(e.Thinking) e.Detail=Loc.T("Thinking");
         }
 
         // Some clients persist contextCompaction only on completion. Match the live
@@ -342,9 +342,9 @@ namespace CodexFloat
                     var e=new Entry{Id=t[0],Turn=turn[0],Title=Preview.SingleLine(t[1]),TitleFromPreview=t[6]=="1",State=kind,Started=started,
                         Updated=live?Math.Max(started,Clock.Stamp(t[2])):end>0?end:Clock.Stamp(t[2])};
                     if(kind==Kind.Unread) long.TryParse(turn[5],out e.DurationMs);
-                    if(String.IsNullOrWhiteSpace(e.Title)) e.Title=Loc.T("未命名对话");
+                    if(String.IsNullOrWhiteSpace(e.Title)) e.Title=Loc.T("Untitled chat");
                     if(kind==Kind.Failed) {
-                        e.Detail=Preview.Error(turn[4])??Loc.T("本轮执行失败，请查看对话");
+                        e.Detail=Preview.Error(turn[4])??Loc.T("Task failed. Check the chat.");
                         e.ConnectionFailure=Preview.ConnectionError(turn[4]);
                     } else {
                         Describe(e,hist,live);

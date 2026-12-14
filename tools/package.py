@@ -1,36 +1,65 @@
-"""Pack only tracked distribution files plus the freshly built Windows executable."""
+"""Build the English distribution and the five localized plugin listings."""
 import hashlib
+import json
+import re
 import subprocess
 import zipfile
-from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-dist = root / "dist"
-archive = dist / "CodexLyrics-Windows-x64.zip"
-paths = subprocess.check_output(
-    ["git", "ls-files", "-z", "--", "LICENSE", "README*.md", ".agents", "docs/screenshots", "plugins/codex-lyrics"],
-    cwd=root,
+from listings import LANGUAGES, PLUGIN, ROOT, render
+
+dist = ROOT / "dist"
+names = subprocess.check_output(
+    ["git", "ls-files", "-z", "--", "LICENSE", "README*.md", ".agents", "docs/screenshots", PLUGIN],
+    cwd=ROOT,
 ).decode("utf-8").split("\0")
-files = {p: root / p for p in paths if p}
-required = {"LICENSE", ".agents/plugins/marketplace.json", "plugins/codex-lyrics/.codex-plugin/plugin.json"}
-for language in ("en", "zh-CN", "zh-TW", "ja", "ko", "ru"):
-    required.add("README.md" if language == "en" else f"README.{language}.md")
+files = {name: ROOT / name for name in names if name}
+required = {"LICENSE", *render("en")}
+for language in LANGUAGES:
+    guide = "README.md" if language == "en" else f"README.{language}.md"
+    required.update([guide, PLUGIN + guide])
     for theme in ("light", "dark"):
         required.add(f"docs/screenshots/{language}-{theme}.png")
 if not required.issubset(files):
     raise RuntimeError(f"Missing files: {required - files.keys()}")
-files["plugins/codex-lyrics/CodexLyrics.exe"] = dist / "CodexLyrics.exe"
-with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
-    for name, source in sorted(files.items()):
-        if source.is_symlink() or not source.is_file():
-            raise ValueError(name)
-        out.write(source, "CodexLyrics/" + name)
-with zipfile.ZipFile(archive) as bundle:
-    if bundle.testzip() or len(bundle.namelist()) != len(files):
-        raise RuntimeError("Archive verification failed")
-    for name, source in files.items():
-        if bundle.read("CodexLyrics/" + name) != source.read_bytes():
-            raise RuntimeError(name)
-digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-(dist / "SHA256SUMS.txt").write_text(f"{digest}  {archive.name}\n", encoding="ascii")
-print(archive.name, len(files), "files", digest)
+files[PLUGIN + "CodexLyrics.exe"] = dist / "CodexLyrics.exe"
+for name, source in files.items():
+    if source.is_symlink() or not source.is_file():
+        raise ValueError(name)
+for path, expected in render("en").items():
+    if files[path].read_text(encoding="utf-8") != expected:
+        raise ValueError(f"Run python tools/listings.py to update {path}")
+
+for base in ("", PLUGIN):
+    for language in LANGUAGES:
+        filename = "README.md" if language == "en" else f"README.{language}.md"
+        doc = files[base + filename].read_text(encoding="utf-8")
+        for path in re.findall(r"\]\(([^)]+)\)", doc):
+            if not path.startswith("https://") and base + path not in files:
+                raise ValueError(f"Missing link {path} in {base}{filename}")
+
+checksums = []
+for language in LANGUAGES:
+    suffix = "" if language == "en" else "-" + language
+    archive = dist / f"CodexLyrics-Windows-x64{suffix}.zip"
+    guide = "README.md" if language == "en" else f"README.{language}.md"
+    if archive.name not in files[guide].read_text(encoding="utf-8"):
+        raise ValueError(f"Missing download link for {language}")
+    localized = render(language)
+    payload = {name: localized[name].encode("utf-8") if name in localized else source.read_bytes()
+               for name, source in files.items()}
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
+        for name in sorted(payload):
+            out.writestr("CodexLyrics/" + name, payload[name])
+    with zipfile.ZipFile(archive) as bundle:
+        if bundle.testzip() or len(bundle.namelist()) != len(payload):
+            raise RuntimeError("Archive verification failed")
+        for name, content in payload.items():
+            if bundle.read("CodexLyrics/" + name) != content:
+                raise RuntimeError(name)
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    checksums.append(f"{digest}  {archive.name}\n")
+    print(archive.name, len(payload), "files", digest)
+(dist / "SHA256SUMS.txt").write_text("".join(checksums), encoding="ascii")
+notes = (ROOT / "tools/release.md").read_text(encoding="utf-8")
+version = json.loads((ROOT / PLUGIN / "plugin.json").read_text(encoding="utf-8"))["version"]
+(dist / "release.md").write_text(notes.replace("{tag}", "v" + version), encoding="utf-8")

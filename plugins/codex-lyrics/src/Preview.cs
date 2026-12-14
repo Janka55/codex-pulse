@@ -25,7 +25,7 @@ namespace CodexFloat
     internal static partial class Preview
     {
         const int MaxLine = 8388608;
-        internal static string ApprovalHint { get { return Loc.T("等待你确认操作权限"); } }
+        internal static string ApprovalHint { get { return Loc.T("Waiting for your approval"); } }
         static readonly object[] Empty = new object[0];
 
         static Map Parse(string json,int limit=MaxLine)
@@ -107,13 +107,13 @@ namespace CodexFloat
                     case "text": case "inputtext": case "outputtext": case "refusal":
                         piece = MessageText(S(block, "text") + S(block, "refusal")); break;
                     case "image": case "localimage": case "imageurl": case "inputimage": case "outputimage":
-                        if(media=="") media=Loc.T("〔图片〕"); break;
-                    case "inputaudio": case "audio": case "localaudio": if(media=="") media=Loc.T("〔音频〕"); break;
-                    case "video": case "inputvideo": if(media=="") media=Loc.T("〔视频〕"); break;
+                        if(media=="") media=Loc.T("[Image]"); break;
+                    case "inputaudio": case "audio": case "localaudio": if(media=="") media=Loc.T("[Audio]"); break;
+                    case "video": case "inputvideo": if(media=="") media=Loc.T("[Video]"); break;
                     case "file": case "inputfile": case "attachment": case "document":
                         string name = FileLabel(S(block, "filename"));
                         if (name == "") name = FileLabel(S(block, "name"));
-                        if(media=="") media=name==""?Loc.T("〔附件〕"):name;
+                        if(media=="") media=name==""?Loc.T("[Attachment]"):name;
                         break;
                     case "skill": case "mention": piece = Clean(S(block, "name"), 40); break;
                     case "": piece = Clean(part as string, MaxLine,true); break;
@@ -163,7 +163,7 @@ namespace CodexFloat
             if (label == "") label = S(d, "message");
             if (label == "") label = S(d, "text");
             label = Clean(label, MaxLine,true);
-            return label == "" ? Loc.T("等待你补充信息") : label;
+            return label == "" ? Loc.T("Waiting for your input") : label;
         }
         public static string Waiting(string itemType, string json)
         {
@@ -231,7 +231,7 @@ namespace CodexFloat
                     if(dest!="") label+=" → "+dest;
                 }
             }
-            if(label=="") label=Loc.T("文件改动");
+            if(label=="") label=Loc.T("File changes");
             edit=added+removed>0?new EditStats(label,added,removed):null;
             return edit==null?label:edit.Text;
         }
@@ -266,7 +266,7 @@ namespace CodexFloat
                 if(text!="") pieces.Add(text);
             }
             if(pieces.Count>0) return String.Join("\n",pieces);
-            return S(d,"scriptPath")!=""?S(d,"scriptPath"):Loc.T("命令");
+            return S(d,"scriptPath")!=""?S(d,"scriptPath"):Loc.T("Command");
         }
     }
 }

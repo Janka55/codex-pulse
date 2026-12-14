@@ -4,7 +4,7 @@
 
 Следите за работой Codex, пока его окно свёрнуто. Небольшая панель поверх других окон Windows показывает последние события в чатах и сообщает о повторных подключениях, блокировках и запросах на подтверждение.
 
-**[Скачать для Windows x64](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64.zip)** · [Все выпуски](https://github.com/Janka55/codex-lyrics/releases) · [MIT](LICENSE)
+**[Скачать для Windows x64](https://github.com/Janka55/codex-lyrics/releases/latest/download/CodexLyrics-Windows-x64-ru.zip)** · [Все выпуски](https://github.com/Janka55/codex-lyrics/releases) · [Руководство](plugins/codex-lyrics/README.ru.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ru-dark.png">
@@ -15,8 +15,10 @@
 
 ## Начало работы
 
+Язык архива определяет описание плагина и примеры запросов. Все пакеты содержат одну и ту же панель с поддержкой шести языков.
+
 1. Откройте настольное приложение Codex в Windows 10 или 11 (x64), войдите в учётную запись и начните чат.
-2. Скачайте **CodexLyrics-Windows-x64.zip** со страницы выпусков и полностью распакуйте архив. Откройте папку `CodexLyrics` и запустите `plugins/codex-lyrics/CodexLyrics.exe`. У файла нет цифровой подписи. Архив с исходным кодом требует сборки.
+2. Скачайте **CodexLyrics-Windows-x64-ru.zip** со страницы выпусков и полностью распакуйте архив. Откройте папку `CodexLyrics` и запустите `plugins/codex-lyrics/CodexLyrics.exe`. У файла нет цифровой подписи. Архив с исходным кодом требует сборки.
 3. По умолчанию панель показывает один чат и скрывается через 12 секунд бездействия. Чтобы вернуть её, запустите задачу или нажмите значок с волной в области уведомлений.
 
 ## Управление

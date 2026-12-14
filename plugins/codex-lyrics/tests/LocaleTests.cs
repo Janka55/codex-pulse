@@ -51,7 +51,7 @@ namespace CodexFloat
             entry.Thinking = true;
             Generated(code, "thinking", entry.Label);
             Generated(code, "compacting", Preview.Format("contextCompaction","{}",false));
-            foreach(var key in new[]{"正在压缩上下文","正在处理本轮请求","正在读取本地对话","思考中","正在回复","暂时无法读取对话，正在重试"})
+            foreach(var key in new[]{"Compacting context","Processing your request","Loading local chats","Thinking","Replying","Can’t read chats. Retrying"})
                 Check(!Loc.T(key).Contains("…") && !Loc.T(key).EndsWith("..."),code+" ellipsis-free "+key);
             Generated(code, "compacted", Preview.Format("contextCompaction","{}",true));
             Check(entry.UsesRelativeTime, code + " active thinking time");
@@ -107,13 +107,19 @@ namespace CodexFloat
         [STAThread]
         static int Main()
         {
+            Check(Loc.Code=="en" && Loc.Name("en")=="English","English bootstrap");
+            Check(String.Join(",",Loc.Codes)=="en,zh-CN,zh-TW,ja,ko,ru","language order");
+            Loc.Apply("auto","fr-FR");
+            Check(Loc.Code=="en" && Loc.T("Working")=="Working","unsupported locale");
+            Loc.Apply("auto","zh-Hant");
+            Check(Loc.T("Working")=="進行中","follow Codex");
             Aliases("zh-CN", "zh", "zh-CN", "zh-Hans", "zh-Hans-CN");
             Aliases("zh-TW", "zh-TW", "zh_tw", "zh-Hant-HK", "zh-HK");
             Aliases("en", "en-GB", "en-US", "fr-FR", "zz-ZZ");
             Aliases("ja", "ja-JP");
             Aliases("ko", "ko-KR");
             Aliases("ru", "ru-RU");
-            foreach (string code in new[] { "zh-CN", "zh-TW", "en", "ja", "ko", "ru", "zh-CN" })
+            foreach (string code in new[] { "en", "zh-CN", "zh-TW", "ja", "ko", "ru", "en" })
                 Verify(code);
             Console.WriteLine("Locale tests: {0} checks, {1} failures", checks, failures);
             return failures == 0 ? 0 : 1;

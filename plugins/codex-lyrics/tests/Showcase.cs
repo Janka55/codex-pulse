@@ -20,7 +20,7 @@ namespace CodexFloat {
     static Color InkOf(TextBlock b){return ((SolidColorBrush)b.Foreground).Color;}
     internal static Entry Sample(int n){
         var e=new Entry{Id=n.ToString(),Turn="turn",Title="修复对话列表的滚动位置",Detail="ThreadList.tsx · +37 −12",Edit=new EditStats("ThreadList.tsx",37,12),Token="zh-CN|test",State=Kind.Active,Updated=Clock.Now-12000};
-        if(n==2){e.State=Kind.Retry;e.Detail=Loc.T("连接中断，正在重试")+" 3/5";e.Title="核对本周发布清单";e.Edit=null;e.Updated=Clock.Now-21000;}
+        if(n==2){e.State=Kind.Retry;e.Detail=Loc.T("Connection lost · Retrying")+" 3/5";e.Title="核对本周发布清单";e.Edit=null;e.Updated=Clock.Now-21000;}
         if(n==3){e.Title="调整用户偏好设置";e.Thinking=true;e.Edit=null;e.Detail="思考中";}
         return e;
     }

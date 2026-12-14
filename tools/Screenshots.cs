@@ -26,11 +26,11 @@ namespace CodexFloat
             long done=new DateTimeOffset(DateTime.Today.AddHours(14).AddMinutes(32)).ToUnixTimeMilliseconds();
             return new List<Entry>{
                 new Entry{Id="1",Title=s[0],Detail=edit.Text,Edit=edit,State=Kind.Active,Updated=Clock.Now-5000},
-                new Entry{Id="2",Title=s[3],Detail=Loc.T("连接中断，正在重试")+" 2/5",State=Kind.Retry,Updated=Clock.Now-17000},
+                new Entry{Id="2",Title=s[3],Detail=Loc.T("Connection lost · Retrying")+" 2/5",State=Kind.Retry,Updated=Clock.Now-17000},
                 new Entry{Id="3",Title=s[1],Detail=s[2],State=Kind.Unread,Updated=done,DurationMs=76000},
-                new Entry{Id="4",Title=s[4],Detail=Loc.T("思考中"),Thinking=true,State=Kind.Active,Updated=Clock.Now-8000},
-                new Entry{Id="5",Title=s[5],Detail=Loc.T("等待你确认操作权限"),State=Kind.Approval,Updated=done+60000},
-                new Entry{Id="6",Title=s[6],Detail=Loc.T("正在压缩上下文"),State=Kind.Active,Updated=Clock.Now-10000}
+                new Entry{Id="4",Title=s[4],Detail=Loc.T("Thinking"),Thinking=true,State=Kind.Active,Updated=Clock.Now-8000},
+                new Entry{Id="5",Title=s[5],Detail=Loc.T("Waiting for your approval"),State=Kind.Approval,Updated=done+60000},
+                new Entry{Id="6",Title=s[6],Detail=Loc.T("Compacting context"),State=Kind.Active,Updated=Clock.Now-10000}
             };
         }
         static void Frame(Panel panel,Overlay w)

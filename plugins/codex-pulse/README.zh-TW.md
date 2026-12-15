@@ -16,8 +16,8 @@ codex plugin add codex-pulse@pulse-local
 在 Codex 新對話中選取 Codex Pulse，試試以下指令。
 
 - 開啟 Codex 對話浮窗
-- 將浮窗設為最多同時顯示 3 則對話
-- 讓浮窗語言跟隨 Codex
+- 把浮窗寬度設為 420，移到右上角
+- 檢查 Codex Pulse 是否有更新，先不要安裝
 
 ## 浮窗與設定
 
@@ -27,7 +27,7 @@ codex plugin add codex-pulse@pulse-local
 
 ## 更新版本
 
-按一下右鍵選單「相關連結」旁的 GitHub 圖示可開啟專案首頁。附更新清單的版本每次啟動時會向 GitHub 檢查一次正式版本，不會傳送對話內容。有相符的新版時，按「更新至」即可開始下載。百分比與圓環顯示進度，達到 100% 後請等待驗證及自動重新啟動。
+右鍵選單的「目前版本」會一直顯示執行中的浮窗版本。「相關連結」旁的 GitHub 圖示可開啟專案首頁。發行版啟動時會向 GitHub 檢查一次正式版本，不會傳送對話內容。有相符的新版時，右側會出現「更新」。按下後按鈕會變成百分比與圓環，達到 100% 後請等待驗證及自動重新啟動。
 
 更新會保留個人設定。請將完整套件解壓縮至獨立資料夾。本機外掛需要 Codex CLI。檔案被占用時，請關閉使用該資料夾的程式後重試。原始碼目錄和沒有更新清單的舊版需手動升級。
 
@@ -51,12 +51,18 @@ codex plugin add codex-pulse@pulse-local
 
 在外掛資料夾中分別執行以下範例。重複啟動可控制正在執行的浮窗。
 
+在對話中選取 Codex Pulse，即可透過本機命令調整選單設定、拖曳任一側調整寬度、移至角落或座標、相對移動、翻頁、依列號開啟對話、前往 GitHub 或確認還原預設值。檢查更新與安裝分開執行。查詢狀態不會傳回對話標題或內容。 [CLI](skills/codex-pulse/SKILL.md)
+
 ```powershell
 .\CodexPulse.exe --show
 .\CodexPulse.exe --rows 3
 .\CodexPulse.exe --language zh-TW
 .\CodexPulse.exe --language auto
 .\CodexPulse.exe --next
+.\CodexPulse.exe --control status | ConvertFrom-Json
+.\CodexPulse.exe --control width 420 | ConvertFrom-Json
+.\CodexPulse.exe --control position top-right | ConvertFrom-Json
+.\CodexPulse.exe --control check-update | ConvertFrom-Json
 .\CodexPulse.exe --hide
 .\CodexPulse.exe --exit
 ```

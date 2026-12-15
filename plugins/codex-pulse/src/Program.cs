@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Pulse")]
 [assembly: AssemblyDescription("Codex Pulse for Windows")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
 
 namespace CodexFloat
 {
@@ -67,7 +67,7 @@ namespace CodexFloat
     internal static class Program
     {
         internal const string Prefix=@"Local\CodexPulse_28B7167C_";
-        static readonly string[] Ops={"show","rows","language","exit","hide","next"};
+        static readonly string[] Ops={"show","rows","language","exit","hide","next","control"};
         static readonly List<EventWaitHandle> events=new List<EventWaitHandle>();
         static readonly List<RegisteredWaitHandle> handles=new List<RegisteredWaitHandle>();
 
@@ -110,6 +110,7 @@ namespace CodexFloat
         [STAThread] static int Main(string[] args)
         {
             string op=args.Length==0?"show":args[0].TrimStart('-').ToLowerInvariant();
+            if(op=="control") return ControlClient.Send(args);
             if(op=="permission") { Approval.Observe(Path.Combine(Options.Dir,"approvals"),Console.In); return 0; }
             bool follow=op=="follow";
             int launched=0;
@@ -130,7 +131,7 @@ namespace CodexFloat
             if(!UpdateGate.AllowStart(handoff)) return 0;
             bool first;
             using(var single=new Mutex(true,Prefix+"Owner",out first))
-            using(var data=MemoryMappedFile.CreateOrOpen(Prefix+"Settings",8,MemoryMappedFileAccess.ReadWrite))
+            using(var data=MemoryMappedFile.CreateOrOpen(Prefix+"Settings",24,MemoryMappedFileAccess.ReadWrite))
             using(var values=data.CreateViewAccessor())
             {
                 if(!first) {
@@ -173,6 +174,7 @@ namespace CodexFloat
                         handles.Add(ThreadPool.RegisterWaitForSingleObject(signal,delegate {
                             if(!app.Dispatcher.HasShutdownStarted) {
                                 app.Dispatcher.BeginInvoke(new Action(delegate {
+                                    if(verb=="control") {ControlClient.Receive(values,win);return;}
                                     if(verb=="rows") win.ChangeLimit(values.ReadInt32(0));
                                     else if(verb=="language") {
                                         int n=values.ReadInt32(4);

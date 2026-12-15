@@ -16,8 +16,8 @@ codex plugin add codex-pulse@pulse-local
 Codex の新しいチャットで Codex Pulse を選び、次のように依頼できます。
 
 - Codex のチャットをフロート表示して
-- 同時に表示するチャットを最大 3 件にして
-- 表示言語を Codex に合わせて
+- フロート表示の幅を 420 にして右上に移動して
+- Codex Pulse の更新をインストールせずに確認して
 
 ## 表示と設定
 
@@ -27,7 +27,7 @@ Codex の新しいチャットで Codex Pulse を選び、次のように依頼�
 
 ## アップデート
 
-「関連リンク」の GitHub アイコンからプロジェクトを開けます。更新用のファイル一覧を含むパッケージでは起動時に一度、GitHub で安定版を確認します。会話内容は送信しません。新しいバージョンの更新ボタンを押すとダウンロードが始まります。進捗はパーセントと円で表示され、100% になると検証後に自動で再起動します。
+右クリックメニューには実行中の「現在のバージョン」が常に表示されます。「関連リンク」の GitHub アイコンからプロジェクトを開けます。配布版は起動時に一度 GitHub で安定版を確認し、会話内容は送信しません。対応する新版があると右に「更新」が表示されます。押すとボタンが進捗率と円形ゲージに変わります。100% になったら検証と自動再起動をお待ちください。
 
 設定は引き継がれます。パッケージは専用フォルダーに展開してください。ローカルプラグインには Codex CLI が必要です。ファイルが使用中の場合は使用中のアプリを閉じて再試行してください。ソース版とファイル一覧がない旧版は手動で更新してください。
 
@@ -51,12 +51,18 @@ Codex が利用上限への到達を通知すると、該当ページに移動�
 
 以下はプラグインのフォルダーで個別に実行します。起動中の場合は既存のウィンドウを操作します。
 
+チャットで Codex Pulse を選ぶとローカルコマンドで操作できます。メニューの設定、左右の端からの幅調整、画面の隅や指定座標への移動、相対移動、ページ切替、行番号でチャットを開く操作、GitHub の表示、確認後の初期化に対応しています。更新の確認とインストールは別の操作です。状態の取得にチャットのタイトルや本文は含まれません。 [CLI](skills/codex-pulse/SKILL.md)
+
 ```powershell
 .\CodexPulse.exe --show
 .\CodexPulse.exe --rows 3
 .\CodexPulse.exe --language ja
 .\CodexPulse.exe --language auto
 .\CodexPulse.exe --next
+.\CodexPulse.exe --control status | ConvertFrom-Json
+.\CodexPulse.exe --control width 420 | ConvertFrom-Json
+.\CodexPulse.exe --control position top-right | ConvertFrom-Json
+.\CodexPulse.exe --control check-update | ConvertFrom-Json
 .\CodexPulse.exe --hide
 .\CodexPulse.exe --exit
 ```

@@ -16,8 +16,8 @@ codex plugin add codex-pulse@pulse-local
 In a new Codex chat, select Codex Pulse and try one of these requests.
 
 - Show my Codex chat overlay.
-- Show up to three chats at a time.
-- Match the overlay language to Codex.
+- Set the overlay width to 420 and move it to the top right.
+- Check for Codex Pulse updates without installing.
 
 ## Window and settings
 
@@ -27,7 +27,7 @@ In a new Codex chat, select Codex Pulse and try one of these requests.
 
 ## Updates
 
-Open the GitHub icon under **Related links** to visit the project. On launch, packaged builds check GitHub once for a newer stable release. No chat data is sent. Choose **Update to** to download the matching ZIP. The percentage and ring show download progress. At 100%, leave the overlay running while it verifies the package and restarts.
+The context menu always shows **Current version** for the running overlay. The GitHub icon under **Related links** opens the project. Packaged builds check GitHub once on launch without sending chat data. When a matching stable release is available, **Update** appears on the right. Click it to replace the button with a percentage and progress ring. At 100%, wait for verification and automatic restart.
 
 Updates preserve your preferences. Keep the extracted folder intact. Source checkouts and older packages without an inventory require a manual upgrade. A local plugin installation also needs the Codex CLI. If verification fails or files are in use, close any tools using the folder and try again.
 
@@ -51,12 +51,18 @@ The optional PermissionRequest hook stores a timestamp marker for the current tu
 
 Run these examples separately in the plugin folder. A second launch controls the running instance.
 
+Select Codex Pulse in chat to control the running overlay through the local CLI. Ask to change menu settings, resize either edge, move to a corner or coordinates, shift by an offset, turn pages, open a visible row by number, visit GitHub or confirm a reset. Checking for updates and installing them are separate actions. Status returns settings without chat titles or messages. [CLI](skills/codex-pulse/SKILL.md)
+
 ```powershell
 .\CodexPulse.exe --show
 .\CodexPulse.exe --rows 3
 .\CodexPulse.exe --language en
 .\CodexPulse.exe --language auto
 .\CodexPulse.exe --next
+.\CodexPulse.exe --control status | ConvertFrom-Json
+.\CodexPulse.exe --control width 420 | ConvertFrom-Json
+.\CodexPulse.exe --control position top-right | ConvertFrom-Json
+.\CodexPulse.exe --control check-update | ConvertFrom-Json
 .\CodexPulse.exe --hide
 .\CodexPulse.exe --exit
 ```

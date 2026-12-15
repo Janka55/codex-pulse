@@ -63,13 +63,16 @@ namespace CodexFloat
             if(a==null || a.size<=0 || a.size>32*1024*1024 || !Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z")) return null;
             return new Release{Tag=data.tag_name,Digest=a.digest.Substring(7),Size=a.size,Url=url};
         }
+        internal static bool Packaged {get;private set;}
         internal static Release Check()
         {
             // Only official packages carry an installation inventory and locale.
+            Packaged=false;
             string path=Path.Combine(Folder,"release.json");
             if(!File.Exists(path) || !File.Exists(Path.Combine(Folder,"Update.ps1"))) return null;
             var package=new JavaScriptSerializer().Deserialize<Package>(File.ReadAllText(path));
             if(package.version!=Current || !Loc.Codes.Contains(package.language)) return null;
+            Packaged=true;
             return Query(package.language,Current);
         }
         internal static Release Query(string language,string version)
@@ -148,16 +151,24 @@ namespace CodexFloat
         internal Release available;
         internal int FollowPid;
         internal string Handoff;
-        bool updating,updateFailed;
+        bool updating,updateFailed,checking,checkFailed;
+        bool checkedRelease;
         int downloaded;
         Action refreshUpdate;
         Border UpdateRow()
         {
-            var row=MenuAction(Loc.T("Update to {0}",available.Tag),"",InstallUpdate,color:Mint);
-            row.Name="InstallUpdate";
-            var grid=(Grid)row.Child;
-            var title=(TextBlock)grid.Children[0];
-            var status=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
+            var grid=Columns(0,-1);
+            var title=Text(Loc.T("Current version: v{0}",Release.Current),13,Ink);
+            title.Name="CurrentVersion";
+            Put(grid,0,title);
+            var caption=Text("",13,Mint,true);
+            caption.Margin=new Thickness(6,0,6,0);
+            var button=new Button{Name="InstallUpdate",Content=caption,Height=30,
+                Cursor=System.Windows.Input.Cursors.Hand,Template=(ControlTemplate)MenuTemplates["Step"]};
+            button.Click+=delegate {InstallUpdate();};
+            Put(grid,1,button);
+            var status=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,
+                Margin=new Thickness(0,0,7,0)};
             var number=Text("",12,Mint);
             // Reserve space for three digits from the first frame; the ring never moves.
             number.Name="UpdatePercent";
@@ -171,7 +182,6 @@ namespace CodexFloat
             var arc=new System.Windows.Shapes.Path{Stroke=B(Mint),StrokeThickness=1.75,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
             ring.Children.Add(arc);
             status.Children.Add(ring);
-            grid.Children.RemoveAt(1);
             Put(grid,1,status);
             var spin=new RotateTransform();
             ring.RenderTransform=spin;
@@ -182,12 +192,13 @@ namespace CodexFloat
             };
             ring.IsVisibleChanged+=delegate {animate();};
             refreshUpdate=delegate {
-                row.IsEnabled=!updating;
-                row.Cursor=updating?System.Windows.Input.Cursors.Arrow:System.Windows.Input.Cursors.Hand;
-                title.Text=Loc.T(updating?"Updating {0}":updateFailed?"Retry update to {0}":"Update to {0}",available.Tag);
+                button.IsEnabled=available!=null && !updating;
+                button.Visibility=button.IsEnabled?Visibility.Visible:Visibility.Collapsed;
+                caption.Text=Loc.T(updateFailed?"Retry":"Update");
+                AutomationProperties.SetName(button,caption.Text+(available==null?"":" "+available.Tag));
                 status.Visibility=updating?Visibility.Visible:Visibility.Collapsed;
                 number.Text=downloaded+"%";
-                AutomationProperties.SetName(row,title.Text+(updating?" "+number.Text:""));
+                if(!updating) return;
                 double fraction=downloaded==100?.72:downloaded/100.0;
                 double angle=2*Math.PI*fraction;
                 var geo=new StreamGeometry();
@@ -200,7 +211,7 @@ namespace CodexFloat
                 animate();
             };
             refreshUpdate();
-            return row;
+            return new Border{Child=grid,Padding=new Thickness(11,1,4,1),MinHeight=32};
         }
         Border ProjectLinks(Action<Action> invoke)
         {
@@ -215,19 +226,21 @@ namespace CodexFloat
                 Cursor=System.Windows.Input.Cursors.Hand,Background=Brushes.Transparent,
                 Template=(ControlTemplate)MenuTemplates["Step"]};
             AutomationProperties.SetName(link,"GitHub");
-            link.Click+=delegate {invoke(delegate {
-                try {Process.Start(new ProcessStartInfo(Release.Home){UseShellExecute=true});}
-                catch(Exception){NotifyFailure("Could not open GitHub.");}
-            });};
+            link.Click+=delegate {invoke(delegate {OpenProject();});};
             icons.Children.Add(link);
             Put(row,1,icons);
             return new Border{Child=row,Padding=new Thickness(11,1,4,1)};
+        }
+        bool OpenProject()
+        {
+            try {Process.Start(new ProcessStartInfo(Release.Home){UseShellExecute=true});return true;}
+            catch(Exception){NotifyFailure("Could not open GitHub.");return false;}
         }
         void NotifyFailure(string key)
         {
             if(tray!=null && !closing) tray.ShowBalloonTip(4000,"Codex Pulse",Loc.T(key),Forms.ToolTipIcon.Warning);
         }
-        async void InitializeUpdates()
+        void InitializeUpdates()
         {
             if(!String.IsNullOrEmpty(Handoff) && Regex.IsMatch(Handoff,@"\A[0-9a-f]{32}\z")) {
                 EventWaitHandle ready;
@@ -238,20 +251,32 @@ namespace CodexFloat
                     Environment.SetEnvironmentVariable("CODEX_PULSE_ROLLBACK",null);
                 }
             }
-            await CheckQuietly(Release.Check);
+            CheckForUpdates();
         }
+        async void CheckForUpdates() {await CheckQuietly(Release.Check);}
         internal async Task CheckQuietly(Func<Release> check)
         {
-            // Never rebuild, resize or focus an open menu. Its next opening reads this result.
+            if(checking || updating || closing) return;
+            checking=true;
+            checkFailed=false;
+            // The version row already exists. Reveal the button without rebuilding the menu.
             try {
                 var candidate=await Task.Run(check);
-                if(!closing) available=candidate;
-            } catch(Exception) { /* Optional startup check: no retries, notifications or error state. */ }
+                if(closing || updating) return;
+                checkedRelease=true;
+                if(available==null || candidate==null || candidate.Tag!=available.Tag) updateFailed=false;
+                available=candidate;
+            } catch(Exception) {if(!updating) {checkFailed=true;available=null;}}
+            finally {
+                checking=false;
+                if(!closing && refreshUpdate!=null) refreshUpdate();
+            }
         }
         async void InstallUpdate()
         {
             if(updating || available==null || closing) return;
             updating=true;
+            updateFailed=false;
             downloaded=0;
             if(refreshUpdate!=null) refreshUpdate();
             var progress=new Progress<int>(value=>{

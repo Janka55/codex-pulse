@@ -20,7 +20,7 @@ for language in LANGUAGES:
     for theme in ("light", "dark"):
         required.add(f"docs/screenshots/{language}-{theme}.png")
 required.update(PLUGIN + item for item in (
-    "Update.ps1", "assets/Octicons-LICENSE.txt", "src/Updates.cs", "tests/UpdateTests.cs"
+    "Update.ps1", "assets/Octicons-LICENSE.txt", "src/Updates.cs", "src/Control.cs", "tests/UpdateTests.cs"
 ))
 if not required.issubset(files):
     raise RuntimeError(f"Missing files: {required - files.keys()}")

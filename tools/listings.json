@@ -3,12 +3,12 @@
     "marketplace": "Codex Pulse · Local plugins",
     "displayName": "Codex Pulse · Chat overlay",
     "shortDescription": "Track Codex chats on Windows",
-    "description": "Show or hide the Codex Pulse overlay on Windows, set the number of visible chats, and change the interface language.",
-    "longDescription": "Click a row to open the chat. Right-click to adjust the number of rows, rotation interval, and opacity. The overlay follows the language and theme of Codex by default.",
+    "description": "Control Codex Pulse on Windows. Show, hide, move or resize the overlay, adjust settings, navigate chats, check for updates or install a release.",
+    "longDescription": "Use chat or the right-click menu to change the overlay. Adjust its position, width, privacy, rotation, language and appearance, or check for updates.",
     "defaultPrompt": [
       "Show my Codex chat overlay.",
-      "Show up to three chats at a time.",
-      "Match the overlay language to Codex."
+      "Set the overlay width to 420 and move it to the top right.",
+      "Check for Codex Pulse updates without installing."
     ],
     "hook": "Record when a chat requests permission. This hook never approves or denies a request."
   },
@@ -16,12 +16,12 @@
     "marketplace": "Codex Pulse · 本地插件",
     "displayName": "Codex Pulse · 对话浮窗",
     "shortDescription": "在桌面轮播值得关注的 Codex 对话",
-    "description": "在 Windows 上显示或收起 Codex Pulse 对话浮窗，调整最多显示条数和界面语言。",
-    "longDescription": "单击一行打开对应对话。右键设置最多显示条数、轮播间隔和不透明度。浮窗默认跟随 Codex 的语言和主题。",
+    "description": "在 Windows 上控制 Codex Pulse 浮窗，调整位置、宽度和菜单设置，翻页、打开对话、检查或安装更新。",
+    "longDescription": "在对话里控制浮窗，也可右键设置。支持定位、调整宽度、隐藏内容、设置轮播、语言和外观，以及检查和安装更新。",
     "defaultPrompt": [
       "打开 Codex 对话浮窗",
-      "把浮窗设为同时最多显示 3 条",
-      "让浮窗语言跟随 Codex"
+      "把浮窗宽度设为 420，移到右上角",
+      "检查 Codex Pulse 是否有更新，先不安装"
     ],
     "hook": "仅记录对话请求授权的时间。此钩子不会批准或拒绝请求。"
   },
@@ -29,12 +29,12 @@
     "marketplace": "Codex Pulse · 本機外掛",
     "displayName": "Codex Pulse · 對話浮窗",
     "shortDescription": "在桌面輪播需要留意的 Codex 對話",
-    "description": "在 Windows 顯示或隱藏 Codex Pulse 對話浮窗，設定顯示筆數上限及介面語言。",
-    "longDescription": "按一下任一列即可開啟對應的對話。按右鍵可設定顯示筆數上限、輪播間隔與不透明度。浮窗預設跟隨 Codex 的語言和佈景主題。",
+    "description": "在 Windows 上控制 Codex Pulse 浮窗，調整位置、寬度和選單設定，翻頁、開啟對話、檢查或安裝更新。",
+    "longDescription": "透過對話控制浮窗，也可按右鍵設定。支援移動、調整寬度、隱藏內容、設定輪播、語言與外觀，以及檢查和安裝更新。",
     "defaultPrompt": [
       "開啟 Codex 對話浮窗",
-      "將浮窗設為最多同時顯示 3 則對話",
-      "讓浮窗語言跟隨 Codex"
+      "把浮窗寬度設為 420，移到右上角",
+      "檢查 Codex Pulse 是否有更新，先不要安裝"
     ],
     "hook": "僅記錄對話要求授權的時間。此掛鉤不會核准或拒絕要求。"
   },
@@ -42,12 +42,12 @@
     "marketplace": "Codex Pulse · ローカルプラグイン",
     "displayName": "Codex Pulse · チャット表示",
     "shortDescription": "デスクトップで Codex の進捗を確認",
-    "description": "Windows で Codex Pulse の表示と非表示を切り替え、チャットの表示件数や言語を設定します。",
-    "longDescription": "行をクリックするとチャットが開きます。右クリックで表示件数、切替間隔、不透明度を設定できます。初期設定では Codex の言語とテーマに従います。",
+    "description": "Windows で Codex Pulse の表示、位置、幅やメニュー設定を変更し、ページ移動、チャットの表示、更新の確認とインストールを行います。",
+    "longDescription": "チャットまたは右クリックでフロート表示を操作できます。位置や幅、内容の表示、切替間隔、言語、テーマを変更し、更新を確認してインストールできます。",
     "defaultPrompt": [
       "Codex のチャットをフロート表示して",
-      "同時に表示するチャットを最大 3 件にして",
-      "表示言語を Codex に合わせて"
+      "フロート表示の幅を 420 にして右上に移動して",
+      "Codex Pulse の更新をインストールせずに確認して"
     ],
     "hook": "チャットで権限が要求された時刻だけを記録します。このフックは要求を承認したり拒否したりしません。"
   },
@@ -55,12 +55,12 @@
     "marketplace": "Codex Pulse · 로컬 플러그인",
     "displayName": "Codex Pulse · 대화 오버레이",
     "shortDescription": "데스크톱에서 Codex 진행 상황 확인",
-    "description": "Windows에서 Codex Pulse 오버레이를 표시하거나 숨기고 대화 수와 표시 언어를 설정합니다.",
-    "longDescription": "행을 클릭하면 대화가 열립니다. 마우스 오른쪽 버튼을 클릭하면 표시할 대화 수, 전환 간격, 불투명도를 설정할 수 있습니다. 기본 언어와 테마는 Codex 설정을 따릅니다.",
+    "description": "Windows에서 Codex Pulse 창의 위치, 너비와 메뉴 설정을 바꾸고 페이지 이동, 채팅 열기, 업데이트 확인 및 설치를 수행합니다.",
+    "longDescription": "채팅이나 우클릭 메뉴에서 창을 제어하세요. 위치, 너비, 내용 숨김, 전환 간격, 언어와 테마를 설정하고 업데이트를 확인하거나 설치할 수 있습니다.",
     "defaultPrompt": [
       "Codex 대화 오버레이를 열어 줘",
-      "대화를 한 번에 최대 3개까지 보여 줘",
-      "오버레이 언어를 Codex에 맞춰 줘"
+      "오버레이 너비를 420으로 설정하고 오른쪽 위로 옮겨 줘",
+      "Codex Pulse 업데이트를 설치하지 말고 확인만 해 줘"
     ],
     "hook": "대화에서 권한을 요청한 시각만 기록합니다. 이 훅은 요청을 승인하거나 거부하지 않습니다."
   },
@@ -68,12 +68,12 @@
     "marketplace": "Codex Pulse · Локальные плагины",
     "displayName": "Codex Pulse · Панель чатов",
     "shortDescription": "Чаты Codex поверх окон",
-    "description": "Показать или скрыть панель Codex Pulse в Windows, настроить число видимых чатов и язык интерфейса.",
-    "longDescription": "Нажмите на строку, чтобы открыть чат. Правой кнопкой мыши откройте меню для настройки числа строк, интервала и непрозрачности. По умолчанию панель использует язык и тему Codex.",
+    "description": "Управляйте панелью Codex Pulse в Windows. Меняйте положение, ширину и настройки, листайте страницы, открывайте чаты, проверяйте и устанавливайте обновления.",
+    "longDescription": "Управляйте панелью через чат или контекстное меню. Настройте положение, ширину, видимость текста, интервал, язык и тему. Проверяйте и устанавливайте обновления.",
     "defaultPrompt": [
       "Покажи панель чатов Codex.",
-      "Показывай до трёх чатов одновременно.",
-      "Используй на панели язык Codex."
+      "Задай ширину панели 420 и перемести её в правый верхний угол.",
+      "Проверь обновления Codex Pulse без установки."
     ],
     "hook": "Хук отмечает время запроса разрешения в чате. Он не одобряет и не отклоняет запросы."
   }

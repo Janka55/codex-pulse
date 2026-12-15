@@ -176,9 +176,12 @@ namespace CodexFloat {
               }
           }
           Assert(Parts<Button>(settings).Single(b=>b.Name=="GitHub").IsEnabled,"GitHub link");
-          Assert(!Parts<Border>(settings).Any(b=>b.Name=="InstallUpdate"),"no offer by default");
+          Func<Button> offer=()=>Parts<Button>(settings).Single(b=>b.Name=="InstallUpdate");
+          Func<TextBlock> version=()=>Parts<TextBlock>(settings).Single(b=>b.Name=="CurrentVersion");
+          Assert(!offer().IsVisible && version().Text=="当前版本：v"+Release.Current,"version without offer");
           await CheckQuietly(delegate {throw new IOException("Offline");});
-          Assert(available==null,"silent offline check");
+          Assert(available==null && !offer().IsVisible && version().IsVisible &&
+              Control(new[]{"status"}).Contains("check_failed"),"silent offline check");
           int checks=0;
           using(var resume=new System.Threading.ManualResetEventSlim()) {
               var pending=CheckQuietly(delegate {
@@ -190,31 +193,52 @@ namespace CodexFloat {
               before.Opacity=0;
               settings.Content=before;
               settings.UpdateLayout();
-              Assert(!pending.IsCompleted && Parts<Button>(settings).Any(b=>b.Name=="GitHub"),"menu usable during check");
+              var initialSize=settings.RenderSize;
+              var initialButton=offer();
+              Assert(!pending.IsCompleted && version().IsVisible && !initialButton.IsVisible &&
+                  Parts<Button>(settings).Any(b=>b.Name=="GitHub"),"menu usable during check");
+              Assert(Control(new[]{"check-update"}).Contains("checking") &&
+                  Control(new[]{"update","v1.10.0"}).Contains("busy"),"concurrent check is shared");
               resume.Set();
               await pending;
+              settings.UpdateLayout();
               Assert(checks==1 && available!=null && settings.Content==before &&
-                  !Parts<Border>(settings).Any(b=>b.Name=="InstallUpdate"),"one check and no menu changes");
+                  offer()==initialButton && initialButton.IsVisible && settings.RenderSize==initialSize,
+                  "one check reveals update in place without resizing");
           }
+          Assert(Control(new[]{"update","v1.10.1"}).Contains("check_version") && !updating,"refuse wrong tag");
+          // No URL on the simulated release. Exercise the real failure path without a network request.
+          Assert(Control(new[]{"update","v1.10.0"}).Contains("downloading") && updating,"chat starts download");
+          Assert(Control(new[]{"update","v1.10.0"}).Contains("busy"),"prevent double install");
+          for(int i=0;i<100 && updating;i++) await Task.Delay(20);
+          Assert(Control(new[]{"status"}).Contains("update_failed") && !updating,"report failure");
+          updateFailed=false;
+          foreach(var mode in new[]{"light","dark"})
           foreach(var code in Loc.Codes) {
+              Theme.SetAppearance(mode);
               Loc.Set(code);
               var panel=CreateMenu(quota);
               panel.Opacity=0;
               settings.Content=panel;
               settings.UpdateLayout();
-              var button=Parts<Border>(panel).Single(b=>b.Name=="InstallUpdate");
-              var label=Parts<TextBlock>(button).First();
-              Assert(label.Text==Loc.T("Update to {0}",available.Tag),code+" update label");
-              var ring=Parts<Grid>(button).Single(b=>b.Name=="ProgressRing");
-              var percent=Parts<TextBlock>(button).Single(b=>b.Name=="UpdatePercent");
-              Assert(!ring.IsVisible && button.IsEnabled,code+" idle update button");
+              var button=offer();
+              var label=version();
+              var labelText=Loc.T("Current version: v{0}",Release.Current);
+              Assert(label.Text==labelText && ((TextBlock)button.Content).Text==Loc.T("Update"),code+" update label");
+              var ring=Parts<Grid>(panel).Single(b=>b.Name=="ProgressRing");
+              var percent=Parts<TextBlock>(panel).Single(b=>b.Name=="UpdatePercent");
+              var menuSize=panel.RenderSize;
+              Assert(!ring.IsVisible && button.IsEnabled && button.IsVisible &&
+                  label.TranslatePoint(new Point(label.ActualWidth,0),panel).X<=button.TranslatePoint(new Point(),panel).X,
+                  code+" update button on the right");
               updating=true;
               double anchor=-1,numberX=-1,titleX=-1;
               foreach(int value in new[]{0,9,10,50,99,100}) {
                   downloaded=value;
                   refreshUpdate();
                   settings.UpdateLayout();
-                  Assert(!button.IsEnabled && percent.Text==value+"%" && ring.IsVisible,code+" updating");
+                  Assert(!button.IsEnabled && !button.IsVisible && percent.Text==value+"%" && ring.IsVisible &&
+                      label.Text==labelText && menuSize==panel.RenderSize,code+" updating");
                   double x=ring.TranslatePoint(new Point(),panel).X;
                   double y=percent.TranslatePoint(new Point(),panel).X;
                   double z=label.TranslatePoint(new Point(),panel).X;
@@ -222,10 +246,16 @@ namespace CodexFloat {
                   Assert(x==anchor && y==numberX && z==titleX && y+percent.ActualWidth<x,code+" stable progress columns");
               }
               updating=false;
+              updateFailed=true;
+              refreshUpdate();
+              settings.UpdateLayout();
+              Assert(button.IsVisible && button.IsEnabled && ((TextBlock)button.Content).Text==Loc.T("Retry")
+                  && !ring.IsVisible && label.Text==labelText,code+" retry after failure");
+              updateFailed=false;
               downloaded=0;
           }
           settings.Close();
-          Console.WriteLine("PASS: gray, sweep direction, loop, phase, idle, privacy, counts, no row popups, retry, quota, paging, menu opacity");
+          Console.WriteLine("PASS: overlay, paging, menu opacity, version, async checks, install guards, progress and retry");
         }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
         finally{Close();Application.Current.Shutdown(Environment.ExitCode);}
     }

@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-pulse",
-  "version": "1.8.0",
-  "description": "Show or hide the Codex Pulse overlay on Windows, set the number of visible chats, and change the interface language.",
+  "version": "1.9.0",
+  "description": "Control Codex Pulse on Windows. Show, hide, move or resize the overlay, adjust settings, navigate chats, check for updates or install a release.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Codex Pulse · Chat overlay",
         "shortDescription": "Track Codex chats on Windows",
-        "longDescription": "Click a row to open the chat. Right-click to adjust the number of rows, rotation interval, and opacity. The overlay follows the language and theme of Codex by default.",
+        "longDescription": "Use chat or the right-click menu to change the overlay. Adjust its position, width, privacy, rotation, language and appearance, or check for updates.",
         "category": "Productivity",
         "capabilities": [
           "Interactive"
@@ -17,8 +17,8 @@
         "composerIcon": "./assets/Pulse.png",
         "defaultPrompt": [
           "Show my Codex chat overlay.",
-          "Show up to three chats at a time.",
-          "Match the overlay language to Codex."
+          "Set the overlay width to 420 and move it to the top right.",
+          "Check for Codex Pulse updates without installing."
         ]
       },
       "hooks": "./hooks/hooks.json"

@@ -16,8 +16,8 @@ codex plugin add codex-pulse@pulse-local
 Codex의 새 대화에서 Codex Pulse를 선택한 후 다음과 같이 요청할 수 있습니다.
 
 - Codex 대화 오버레이를 열어 줘
-- 대화를 한 번에 최대 3개까지 보여 줘
-- 오버레이 언어를 Codex에 맞춰 줘
+- 오버레이 너비를 420으로 설정하고 오른쪽 위로 옮겨 줘
+- Codex Pulse 업데이트를 설치하지 말고 확인만 해 줘
 
 ## 창과 설정
 
@@ -27,7 +27,7 @@ Codex의 새 대화에서 Codex Pulse를 선택한 후 다음과 같이 요청�
 
 ## 업데이트
 
-‘관련 링크’의 GitHub 아이콘을 누르면 프로젝트가 열립니다. 업데이트 목록이 포함된 패키지는 실행할 때마다 GitHub에서 정식 버전을 한 번 확인하며 대화 내용은 전송하지 않습니다. 새 버전이 있으면 업데이트 버튼을 눌러 다운로드할 수 있습니다. 진행률은 백분율과 원으로 표시되며 100%에 도달하면 파일 검증 후 자동으로 다시 시작됩니다.
+우클릭 메뉴의 ‘현재 버전’은 실행 중인 오버레이 버전을 항상 표시합니다. ‘관련 링크’의 GitHub 아이콘을 누르면 프로젝트가 열립니다. 배포판은 실행할 때 GitHub에서 정식 버전을 한 번 확인하며 대화 내용은 전송하지 않습니다. 새 버전이 있으면 오른쪽에 ‘업데이트’가 나타납니다. 누르면 버튼 대신 백분율과 원형 진행률이 표시되며 100%가 되면 검증 후 자동으로 다시 시작됩니다.
 
 기존 설정은 유지됩니다. 패키지는 전용 폴더에 압축을 풀어 주세요. 로컬 플러그인에는 Codex CLI가 필요합니다. 파일이 사용 중이면 해당 프로그램을 닫고 다시 시도하세요. 소스 빌드와 업데이트 목록이 없는 이전 버전은 수동으로 업데이트해야 합니다.
 
@@ -51,12 +51,18 @@ Codex에서 사용량 한도 도달을 알리면 해당 페이지로 전환되�
 
 플러그인 폴더에서 각 명령을 별도로 실행하세요. 이미 실행 중이면 기존 창에 명령을 전달합니다.
 
+채팅에서 Codex Pulse를 선택하면 로컬 명령으로 메뉴 설정, 양쪽 가장자리 너비 조절, 모서리나 좌표로 이동, 상대 이동, 페이지 전환, 행 번호로 채팅 열기, GitHub 열기, 확인 후 초기화를 할 수 있습니다. 업데이트 확인과 설치는 별도 작업입니다. 상태 조회에는 대화 제목과 본문이 포함되지 않습니다. [CLI](skills/codex-pulse/SKILL.md)
+
 ```powershell
 .\CodexPulse.exe --show
 .\CodexPulse.exe --rows 3
 .\CodexPulse.exe --language ko
 .\CodexPulse.exe --language auto
 .\CodexPulse.exe --next
+.\CodexPulse.exe --control status | ConvertFrom-Json
+.\CodexPulse.exe --control width 420 | ConvertFrom-Json
+.\CodexPulse.exe --control position top-right | ConvertFrom-Json
+.\CodexPulse.exe --control check-update | ConvertFrom-Json
 .\CodexPulse.exe --hide
 .\CodexPulse.exe --exit
 ```

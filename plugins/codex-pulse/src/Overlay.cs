@@ -344,13 +344,14 @@ namespace CodexFloat
             Guid id;
             return entry!=null && Guid.TryParse(entry.Id,out id) ? "codex://threads/"+id.ToString("D") : null;
         }
-        void Navigate(Entry entry)
+        bool Navigate(Entry entry)
         {
             string uri=ThreadLink(entry);
-            if(uri==null) return;
-            try {Process.Start(new ProcessStartInfo(uri) {UseShellExecute=true});}
+            if(uri==null) return false;
+            try {Process.Start(new ProcessStartInfo(uri) {UseShellExecute=true});return true;}
             catch(Exception) {
                 if(tray!=null) tray.ShowBalloonTip(2600,"Codex Pulse",Loc.T("Couldn’t open the link. Find the chat in the desktop app."),Forms.ToolTipIcon.Warning);
+                return false;
             }
         }
 
@@ -479,7 +480,7 @@ namespace CodexFloat
             // Project and maintenance
             line();
             list.Children.Add(ProjectLinks(invoke));
-            if(available!=null) list.Children.Add(UpdateRow());
+            list.Children.Add(UpdateRow());
 
             // Reset and quit
             line();

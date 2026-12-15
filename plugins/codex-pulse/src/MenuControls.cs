@@ -330,7 +330,7 @@ namespace CodexFloat
             picker.PreviewMouseWheel+=(s,e)=>{if(!picker.IsDropDownOpen) e.Handled=true;};
             picker.Loaded+=delegate {
                 var popup=picker.Template.FindName("PART_Popup",picker) as Popup;
-                if(popup!=null && popup.Child!=null) FollowOpacity(popup.Child);
+                if(popup!=null && popup.Child!=null) popup.Child.Opacity=MenuOpacity;
                 PlaceDropDown(picker);
                 if(refocus==name) picker.Focus();
             };
@@ -340,11 +340,7 @@ namespace CodexFloat
         }
 
         // Drop-downs and the context menu each have a separate native surface.
-        void FollowOpacity(UIElement target)
-        {
-            System.Windows.Data.BindingOperations.SetBinding(target,OpacityProperty,
-                new System.Windows.Data.Binding("Opacity") {Source=this,Mode=System.Windows.Data.BindingMode.OneWay});
-        }
+        const double MenuOpacity=.95;
 
         // WPF's automatic placement can extend over the taskbar. Use the active
         // monitor's working area, including when the menu was opened from the tray.

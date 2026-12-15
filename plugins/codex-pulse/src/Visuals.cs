@@ -73,11 +73,14 @@ namespace CodexFloat
             Kind k=entry.State;
             var g=new Grid {Width=22,Height=22,VerticalAlignment=VerticalAlignment.Center};
             System.Windows.Automation.AutomationProperties.SetName(g,entry.Label);
-            string col=entry.Disconnected?AlertInk:ColorFor(k), path;
+            string col=entry.Alert?AlertInk:ColorFor(k), path;
             g.Children.Add(new Ellipse{Fill=B("#21"+col.Substring(1))});
-            if(entry.Disconnected) {
-                g.Children.Add(Symbol("M2,2 L16,16 M2,6 Q3,5 4,4.6 M7,3.6 Q12,2.6 16,6 M4,9 Q5.3,7.7 7,7.4 M11.8,7.8 L14,9 M6.6,12 Q8.6,10.1 10.7,11.6 M9,14.6 L9,14.7",col,1.5));
-                if(k==Kind.Retry && SystemParameters.ClientAreaAnimation) {
+            if(entry.Alert) {
+                // An empty gauge points to the low end. Network alerts use crossed-out Wi-Fi.
+                if(k==Kind.Quota)
+                    g.Children.Add(Symbol("M3,13 A7,7 0 1 1 15,13 M9,4 V5.5 M14,7 L13,8 M9,10 L4.8,8.5 M9,10 A.65,.65 0 1 1 9.01,10",col,1.55));
+                else g.Children.Add(Symbol("M2,2 L16,16 M2,6 Q3,5 4,4.6 M7,3.6 Q12,2.6 16,6 M4,9 Q5.3,7.7 7,7.4 M11.8,7.8 L14,9 M6.6,12 Q8.6,10.1 10.7,11.6 M9,14.6 L9,14.7",col,1.5));
+                if((k==Kind.Retry || k==Kind.Quota) && SystemParameters.ClientAreaAnimation) {
                     var blink=new DoubleAnimation(1,.3,TimeSpan.FromMilliseconds(630)){
                         AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever};
                     Timeline.SetDesiredFrameRate(blink,16);
@@ -167,7 +170,7 @@ namespace CodexFloat
         }
         void Sweep(TextBlock text,Entry e)
         {
-            if(e.State!=Kind.Active || e.Disconnected || !SystemParameters.ClientAreaAnimation ||
+            if(e.State!=Kind.Active || e.Alert || !SystemParameters.ClientAreaAnimation ||
                 SystemParameters.HighContrast || String.IsNullOrEmpty(text.Text)) return;
             Color ink=ColorOf(Ink);
             Color rest=ColorOf(Dim);
@@ -207,8 +210,8 @@ namespace CodexFloat
         }
         FrameworkElement ActivityLine(Entry e)
         {
-            string content=Preview.SingleLine(e.Edit==null?DetailOf(e):e.Edit.Label);
-            var line=Text(content,14,e.Disconnected?AlertInk:SystemParameters.HighContrast?Ink:Dim);
+            string content=e.State==Kind.Quota?e.Label:Preview.SingleLine(e.Edit==null?DetailOf(e):e.Edit.Label);
+            var line=Text(content,14,e.Alert?AlertInk:SystemParameters.HighContrast?Ink:Dim);
             line.FontSize=BodyFontSize;
             Sweep(line,e);
             if(e.Edit==null) return line;
@@ -231,7 +234,7 @@ namespace CodexFloat
             Put(header,0,title);
             Put(header,1,time,10);
             if(options.Private) {
-                if(entry.Disconnected) title.Foreground=B(AlertInk);
+                if(entry.Alert) title.Foreground=B(AlertInk);
                 else Sweep(title,entry);
                 title.FontSize=BodyFontSize-1;
                 header.VerticalAlignment=VerticalAlignment.Center;
@@ -246,55 +249,7 @@ namespace CodexFloat
                 Background=Brushes.Transparent,CornerRadius=new CornerRadius(19)};
             box.MouseEnter+=(s,e)=>box.Background=B("#0BDDE7FF");
             box.MouseLeave+=(s,e)=>box.Background=Brushes.Transparent;
-            Tip(box,entry);
             return box;
-        }
-        void Tip(Border box,Entry e)
-        {
-            var txt=Text(TitleOf(e)+"   ·   "+e.Label,12,Ink);
-            bool details=!options.Private && !e.Thinking && !e.Replying && !String.IsNullOrWhiteSpace(e.Detail) && e.Detail!=e.Label;
-            if(details) {
-                txt.Inlines.Add(new LineBreak());
-                if(e.Edit==null) txt.Inlines.Add(new Run(Preview.SingleLine(DetailOf(e))));
-                else {
-                    txt.Inlines.Add(new Run(Preview.SingleLine(e.Edit.Label)+"  "));
-                    Counts(txt,e.Edit);
-                }
-            }
-            txt.MaxWidth=385;txt.TextWrapping=TextWrapping.Wrap; txt.LineHeight=20;
-            var tip=new ToolTip {Content=txt,Padding=new Thickness(12,7,12,8), Background=B("#18212E"),
-                BorderBrush=B("#374355"),BorderThickness=new Thickness(1)};
-            box.ToolTip=tip;
-            ToolTipService.SetInitialShowDelay(box,550);
-            if(!details) return;
-            ToolTipService.SetShowDuration(box,60000);
-            TextBox reader=null;
-            int generation=0;
-            tip.Closed+=delegate { generation++;reader=null;tip.Content=txt; };
-            box.Unloaded+=delegate { tip.IsOpen=false; };
-            tip.Opened+=async delegate {
-                int request=++generation;
-                if(options.Private) {tip.IsOpen=false;return;}
-                string extra=null;
-                if(feed!=null && e.ItemOrdinal!=null)
-                    extra=await System.Threading.Tasks.Task.Run(()=>feed.Expanded(e));
-                if(!tip.IsOpen || request!=generation || !box.IsVisible || options.Private) return;
-                if(String.IsNullOrWhiteSpace(extra) && e.Detail.Length<180 && !e.Detail.Contains("\n") && !e.Detail.Contains("\r")) return;
-                reader=new TextBox {
-                    Text=TitleOf(e)+"   ·   "+e.Label+"\n"+e.Detail+(String.IsNullOrWhiteSpace(extra)?"":"\n\n"+extra),
-                    Background=Brushes.Transparent,Foreground=B(Ink),FontFamily=UiFont,FontSize=12,
-                    BorderThickness=new Thickness(0),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
-                    HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,TextWrapping=TextWrapping.Wrap,
-                    Width=Math.Min(530,SystemParameters.WorkArea.Width*.65),MaxHeight=Math.Min(460,SystemParameters.WorkArea.Height*.5),
-                    IsReadOnly=true,IsUndoEnabled=false,Focusable=false
-                };
-                tip.Content=reader;
-            };
-            box.PreviewMouseWheel+=(s,args)=>{
-                if(!tip.IsOpen || reader==null) return;
-                reader.ScrollToVerticalOffset(Math.Max(0,reader.VerticalOffset-args.Delta*.6));
-                args.Handled=true;
-            };
         }
         string EmptyText()
         {
@@ -333,7 +288,7 @@ namespace CodexFloat
             surface.CornerRadius=new CornerRadius(visible.Count<=1?22:19);
             Height=26+45*Math.Max(1,visible.Count)-1;
             Opacity=options.Alpha;
-            if(slide && IsVisible && SystemParameters.ClientAreaAnimation && !visible.Any(e=>e.Disconnected)) {
+            if(slide && IsVisible && SystemParameters.ClientAreaAnimation && !visible.Any(e=>e.Alert)) {
                 var trans=new TranslateTransform();
                 changing.RenderTransform=trans;
                 var timing=new Duration(TimeSpan.FromMilliseconds(220));

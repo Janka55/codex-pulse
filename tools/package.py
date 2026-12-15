@@ -62,4 +62,7 @@ for language in LANGUAGES:
 (dist / "SHA256SUMS.txt").write_text("".join(checksums), encoding="ascii")
 notes = (ROOT / "tools/release.md").read_text(encoding="utf-8")
 version = json.loads((ROOT / PLUGIN / "plugin.json").read_text(encoding="utf-8"))["version"]
+changes = ROOT / "tools" / "releases" / f"v{version}.md"
+if changes.is_file():
+    notes = changes.read_text(encoding="utf-8").rstrip() + "\n\n" + notes
 (dist / "release.md").write_text(notes.replace("{tag}", "v" + version), encoding="utf-8")

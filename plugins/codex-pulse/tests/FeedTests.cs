@@ -90,7 +90,7 @@ internal static class FeedTests
         Action<int,Kind> state = (n,k) => Test(byId.ContainsKey(Id(n)) && row(n).State==k,"fixture "+n+" expected "+k);
         foreach(int n in new[]{4,13,14,15,16,17,18,19,20,21,22,24,25})
             Test(!byId.ContainsKey(Id(n)),"omit fixture "+n);
-        Test(rows.Count==44,"only expected entries");
+        Test(rows.Count==50,"only expected entries");
         Test(rows.All(e=>e.ElapsedMs==0),"legacy data never estimates duration");
         foreach(int n in new[]{1,2,8,26,29,31,32,36,38,39,40,42,43}) state(n,Kind.Active);
         foreach(int n in new[]{3,12,37}) state(n,Kind.Unread);
@@ -99,7 +99,7 @@ internal static class FeedTests
         foreach(int n in new[]{7,27,35,41}) state(n,Kind.Waiting);
         foreach(int n in new[]{10,28,30,34}) state(n,Kind.Approval);
         state(9,Kind.Stopped); state(11,Kind.Quiet);
-        Test(rows.Select(x=>x.State).Distinct().SequenceEqual(new[]{Kind.Retry,Kind.Approval,Kind.Waiting,Kind.Blocked,
+        Test(rows.Select(x=>x.State).Distinct().SequenceEqual(new[]{Kind.Retry,Kind.Quota,Kind.Approval,Kind.Waiting,Kind.Blocked,
              Kind.Failed,Kind.Quiet,Kind.Active,Kind.Unread,Kind.Stopped}),"priority order");
         Test(rows.Where(e=>e.State==Kind.Active).First().Id==Id(2),"newer active first");
         Func<int,string,bool> includes=(n,text)=>(row(n).Detail??"").Contains(text);
@@ -133,9 +133,13 @@ internal static class FeedTests
         Test(!row(52).Disconnected,"never adopt another turn or MCP retries");
         Test(row(53).State==Kind.Failed && row(53).Disconnected,"terminal network failure");
         Test(row(54).State==Kind.Retry && row(55).State==Kind.Retry && includes(55,"3/5"),"structured and unquoted retry");
-        Test(feed.Expanded(row(1))=="one test passed","current command hover output");
         Test(row(56).Replying && !row(56).Thinking && row(56).Detail=="正在回复","message start beats closed reasoning, rejects other turn");
         Test(row(57).Detail=="初稿","initial revision");
+        foreach(int n in new[]{58,60,61})
+            Test(row(n).State==Kind.Quota && row(n).Alert && !row(n).Disconnected && !row(n).UsesRelativeTime && row(n).Label=="额度已耗尽","quota alert "+n);
+        Test(row(58).Detail==row(58).Label,"quota needs only the visible message");
+        Test(row(59).State==Kind.Failed && !row(59).Alert,"rate limit is not usage exhaustion");
+        Test(!row(62).Alert && !row(63).Alert,"ignore chat and tool text");
         string log=Path.Combine(fixture,"logs_2.sqlite");
         File.Move(log,log+".offline");
         var offline=feed.Read().ToDictionary(e=>e.Id);
@@ -154,6 +158,7 @@ internal static class FeedTests
         foreach(string path in Directory.GetFiles(Path.Combine(root,"next"),"*.sqlite"))
             File.Copy(path,Path.Combine(fixture,Path.GetFileName(path)),true);
         byId=feed.Read().ToDictionary(e=>e.Id);
+        Test(row(61).State==Kind.Active && row(61).Detail=="继续处理" && !row(61).Alert,"new activity clears quota");
         Test(row(57).Detail=="修订后","same ordinal, timestamp and type, new text");
         Test(!row(56).Replying && row(56).Detail=="正文第一行\n正文第二行","persisted message replaces phase");
         Test(!byId.ContainsKey(Id(3)) && byId.ContainsKey(Id(4)) && row(4).State==Kind.Unread,"receipt changes");

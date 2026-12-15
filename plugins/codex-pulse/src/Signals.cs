@@ -120,20 +120,20 @@ namespace CodexFloat
                         retries[e.Key]=pending;
                         string token="retry|"+pending.Last;
                         if(e.Token==token) continue;
-                        e.State=Kind.Retry;e.Thinking=false;e.Replying=false;e.Edit=null;e.ItemOrdinal=null;e.Recovered=false;
+                        e.State=Kind.Retry;e.Thinking=false;e.Replying=false;e.Edit=null;e.Recovered=false;
                         e.RetrySince=pending.First;e.Updated=pending.Last;
                         e.Detail=pending.Text;e.Token=token;
                         changed=true;continue;
                     }
                     if(stream>compact && (phase=="reply" || phase=="thinking" || e.Replying || e.Thinking)) {
-                        e.State=Kind.Active;e.Updated=stream;e.ActionStatus=null;e.Edit=null;e.ItemOrdinal=null;
+                        e.State=Kind.Active;e.Updated=stream;e.ActionStatus=null;e.Edit=null;
                         e.Thinking=phase=="thinking";e.Replying=phase=="reply";e.Progress=progress;
                         e.Detail=e.Replying?Loc.T("Replying"):e.Thinking?Loc.T("Thinking"):Loc.T("Processing your request");
                         e.Token=phase+"|"+stream;changed=true;continue;
                     }
                     if(compact==0) continue;
                     changed=true;
-                    e.State=Kind.Active;e.Thinking=false;e.Replying=false;e.Edit=null;e.ItemOrdinal=null;e.Updated=compact;e.ActionStatus=null;
+                    e.State=Kind.Active;e.Thinking=false;e.Replying=false;e.Edit=null;e.Updated=compact;e.ActionStatus=null;
                     e.Detail=Loc.T("Compacting context");
                     e.Token="compact|"+compact;
                 }

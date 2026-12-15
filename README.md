@@ -8,7 +8,7 @@ Keep an eye on Codex without switching windows. This small, always-on-top overla
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en-dark.png">
-  <img src="docs/screenshots/en-light.png" alt="Codex Pulse showing file changes, a retry, a completed task, and the right-click menu" width="841">
+  <img src="docs/screenshots/en-light.png" alt="Codex Pulse showing file edits, connection retries, a usage limit alert, a completed task and the right-click menu" width="841">
 </picture>
 
 [Light](docs/screenshots/en-light.png) · [Dark](docs/screenshots/en-dark.png)
@@ -19,11 +19,11 @@ The ZIP language sets the marketplace listing and starter prompts. All packages 
 
 1. Open the Codex desktop app on Windows 10 or 11 (x64), sign in, and start a chat.
 2. Download **CodexPulse-Windows-x64.zip** from Releases and extract the whole folder. Open `CodexPulse` and run `plugins/codex-pulse/CodexPulse.exe`. The executable is unsigned. The source archives require a build.
-3. The overlay shows one chat by default. It hides after 12 idle seconds. Start a task or click the waveform icon in the system tray to bring it back.
+3. The overlay shows up to three chats at a time and stays visible when idle by default. Right-click and select **Hide when idle** to hide it after 12 seconds with no chats to show.
 
 ## Using the overlay
 
-- Click a row to open its chat. Hover to pause rotation and use the wheel to read the current message, command output, or patch.
+- Hover to pause rotation. Click a row to open the chat in Codex and see the full details.
 - Drag the middle to move the overlay or either edge to resize it. Right-click to set the row limit, rotation interval, opacity, language, and theme.
 - Active text shimmers. Green and red counts come from file edits. A red connection icon flashes during retries. Finished chats appear while unread.
 

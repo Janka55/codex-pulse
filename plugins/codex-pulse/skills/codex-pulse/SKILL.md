@@ -30,4 +30,4 @@ Use only the listed arguments. Pass a validated number or language code as a sep
 | 한국어 | `ko` | Codex 대화 오버레이를 열어 줘 |
 | Русский | `ru` | Покажи панель чатов Codex. |
 
-The overlay shows one chat by default and rotates additional pages. Click a row to open the chat, drag to move, or right-click for settings. Completed chats appear while unread. Automatic hiding after 12 idle seconds ends when a new event arrives. If the user minimized the overlay manually, show it explicitly. For details, see the language links in the plugin's [guide](../../README.md).
+By default, the overlay shows up to three chats per page and stays visible when idle. Extra pages rotate automatically. Click a row to open the chat, drag to move, or right-click for settings. Completed chats appear while unread. If Hide when idle is enabled, the overlay hides after 12 seconds with no chats to show and reappears when a new event arrives. If the user minimized the overlay manually, show it explicitly. For details, see the language links in the plugin's [guide](../../README.md).

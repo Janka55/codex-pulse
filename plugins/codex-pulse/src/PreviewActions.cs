@@ -11,55 +11,6 @@ namespace CodexFloat
     // Prefer public message and action text before falling back to display labels.
     internal static partial class Preview
     {
-        internal static string Expanded(string type,string json,string shown)
-        {
-            Map d=Parse(json,8388608);
-            if(d==null || Hidden(d)) return null;
-            var parts=new List<string>();
-            Action<string> add=value=>{
-                if(!String.IsNullOrWhiteSpace(value) && value!=shown && !parts.Contains(value)) parts.Add(value);
-            };
-            switch(Key(type)) {
-                case "commandexecution":
-                    add(EventTitle(d));add(Command(d));add(S(d,"aggregatedOutput"));add(S(d,"output"));
-                    break;
-                case "websearch":
-                    var web=Obj(d,"action");
-                    add(S(web,"query"));add(S(web,"pattern"));add(S(web,"url"));
-                    foreach(var q in List(web,"queries")) add(q as string);
-                    break;
-                case "plan":
-                    foreach(var step in List(d,"plan")) add(S(step as Map,"step"));
-                    break;
-                case "filechange":
-                    foreach(var obj in List(d,"changes")) {
-                        var change=obj as Map;
-                        string path=S(change,"path");
-                        var kind=Obj(change,"kind");
-                        string dest=S(kind,"movePath")+S(kind,"move_path");
-                        if(dest!="") path+=" → "+dest;
-                        parts.Add(path+"\n"+S(change,"diff"));
-                    }
-                    break;
-                case "mcptoolcall": case "dynamictoolcall": case "toolcall":
-                    Map args=Obj(d,"arguments") ?? Obj(d,"input") ?? Parse(S(d,"arguments"));
-                    foreach(string name in new[]{"title","command","cmd","query","code","script","input","path","url","pattern","text","message"})
-                        add(S(args,name));
-                    var result=Obj(d,"result");
-                    add(S(result,"text"));
-                    foreach(var items in new[]{List(result,"content"),List(d,"contentItems")})
-                        foreach(var obj in items) {
-                            var part=obj as Map;
-                            switch(Key(S(part,"type"))) {
-                                case "text":case "inputtext":case "outputtext":add(S(part,"text"));break;
-                            }
-                        }
-                    add(S(Obj(d,"error"),"message"));
-                    break;
-                default:return null;
-            }
-            return String.Join("\n\n",parts);
-        }
         static bool Hidden(Map d)
         {
             Map moderation=Obj(d,"moderation");
@@ -221,7 +172,7 @@ namespace CodexFloat
                 case "enteredreviewmode": return Loc.T("Reviewing code");
                 case "exitedreviewmode": return Loc.T("Code review complete");
                 case "streamerror": case "error": case "retry": case "reconnecting":
-                    return Retrying(type,json)?Loc.T("Connection lost · Retrying"):Error(json);
+                    return QuotaDetail(d,json)??(Retrying(type,json)?Loc.T("Connection lost · Retrying"):Error(json));
                 case "mcptoolcallprogress": case "toolprogress": case "progress":
                     return S(d,"message")!=""?S(d,"message"):S(d,"text")!=""?S(d,"text"):EventTitle(d);
                 case "commandexecutionoutputdelta": case "filechangeoutputdelta": return S(d,"delta");
@@ -273,6 +224,39 @@ namespace CodexFloat
             if (e == null && errorJson != null) reason = Key(errorJson.Substring(0, Math.Min(2048, errorJson.Length)));
             return reason;
         }
+        static bool QuotaCode(string code)
+        {
+            switch(Key(code)) {
+                case "usagelimitexceeded": case "usagelimitreached": case "insufficientquota":
+                case "quotaexceeded": case "quotaexhausted": case "billinghardlimitreached":
+                case "creditsexhausted": case "insufficientcredits": return true;
+                default: return false;
+            }
+        }
+        // Only call for turn errors and error events. Rate limits can mention quota too.
+        public static string QuotaDetail(string json)
+        {
+            return String.IsNullOrWhiteSpace(json)?null:QuotaDetail(Parse(json),json);
+        }
+        static string QuotaDetail(Map data,string json)
+        {
+            var error=Obj(data,"error")??data;
+            string code=S(error,"codexErrorInfo");
+            if(code=="") code=S(error,"codex_error_info");
+            var info=Obj(error,"codexErrorInfo")??Obj(error,"codex_error_info");
+            bool quota=QuotaCode(code) || QuotaCode(S(error,"code")) || QuotaCode(S(error,"type"));
+            if(info!=null) foreach(string key in info.Keys) quota|=QuotaCode(key);
+            string original=S(error,"message");
+            if(!quota) {
+                if(Key(code)=="ratelimitexceeded" || Key(S(error,"code"))=="ratelimitexceeded") return null;
+                string message=(error==null?Clip(json??"",2048):original).ToLowerInvariant();
+                quota=message.Contains("hit your usage limit") || message.Contains("usage limit reached") ||
+                    message.Contains("usage limit has been reached") || message.Contains("reached your usage limit") ||
+                    message.Contains("exceeded your current quota") || message.Contains("insufficient credits") ||
+                    message.Contains("额度已耗尽") || message.Contains("额度已用完") || message.Contains("已达到使用上限");
+            }
+            return quota?Loc.T("Usage limit reached"):null;
+        }
         public static bool Retrying(string type,string json)
         {
             Map d=Parse(json);
@@ -292,9 +276,9 @@ namespace CodexFloat
             var data=Parse(errorJson);
             string original=S(Obj(data,"error")??data,"message");
             if(!String.IsNullOrWhiteSpace(original)) return original;
+            if(!String.IsNullOrWhiteSpace(errorJson) && QuotaDetail(data,errorJson)!=null) return Loc.T("Usage limit reached");
             string reason=ErrorKey(errorJson);
             if(reason.Contains("responsetoomanyfailedattempts")) return Loc.T("Reconnect attempts failed · Check your network");
-            if (reason.Contains("usagelimit") || reason.Contains("quota")) return Loc.T("Usage limit reached");
             if (reason.Contains("ratelimit") || reason.Contains("429")) return Loc.T("Too many requests. Try again later.");
             if (reason.Contains("contextwindow") || reason.Contains("contextlength")) return Loc.T("Conversation exceeds the context limit");
             if (reason.Contains("unauthorized") || reason.Contains("401") || reason.Contains("authentication")) return Loc.T("Session expired. Sign in again.");

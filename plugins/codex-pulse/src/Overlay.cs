@@ -238,7 +238,7 @@ namespace CodexFloat
             var next=data.ToList();
             bool changed=!items.Select(x=>x.Key).SequenceEqual(next.Select(x=>x.Key));
             bool reset=changed && next.Count>0 && (items.Count==0||next[0].Key!=items[0].Key);
-            int alert=next.FindIndex(e=>e.Disconnected && !items.Any(old=>old.Key==e.Key && old.Token==e.Token && old.State==e.State && old.Disconnected));
+            int alert=next.FindIndex(e=>e.Alert && !items.Any(old=>old.Key==e.Key && old.Token==e.Token && old.State==e.State && old.Alert));
             reset=reset || alert>=0;
             if(!loaded || (items.Count>0 && next.Count==0)) emptyTime=Clock.Now;
             loaded=true;
@@ -478,9 +478,8 @@ namespace CodexFloat
             return container;
         }
 
-        void OpenMenu(Entry selected)
+        Window CreateMenuWindow(Entry selected)
         {
-            if(menu!=null) menu.Close();
             var pos=Forms.Control.MousePosition;
             var area=Forms.Screen.FromPoint(pos).WorkingArea;
             double x,y;
@@ -496,8 +495,14 @@ namespace CodexFloat
                 UseLayoutRounding=true,SnapsToDevicePixels=true,Content=panel,SizeToContent=SizeToContent.WidthAndHeight,
                 Left=Math.Max(area.Left*x,Math.Min(pos.X*x,area.Right*x-w-3)),
                 Top=Math.Max(area.Top*y,Math.Min(pos.Y*y,area.Bottom*y-h-3))};
-            FollowOpacity(win);
+            win.Opacity=MenuOpacity;
             TextOptions.SetTextFormattingMode(win,TextFormattingMode.Display);
+            return win;
+        }
+        void OpenMenu(Entry selected)
+        {
+            if(menu!=null) menu.Close();
+            var win=CreateMenuWindow(selected);
             if(IsVisible) win.Owner=this;
             menu=win;
             win.KeyDown+=(s,e)=>{if(e.Key==Key.Escape){e.Handled=true;win.Close();}};

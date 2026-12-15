@@ -22,6 +22,7 @@ namespace CodexFloat {
         var e=new Entry{Id=n.ToString(),Turn="turn",Title="修复对话列表的滚动位置",Detail="ThreadList.tsx · +37 −12",Edit=new EditStats("ThreadList.tsx",37,12),Token="zh-CN|test",State=Kind.Active,Updated=Clock.Now-12000};
         if(n==2){e.State=Kind.Retry;e.Detail=Loc.T("Connection lost · Retrying")+" 3/5";e.Title="核对本周发布清单";e.Edit=null;e.Updated=Clock.Now-21000;}
         if(n==3){e.Title="调整用户偏好设置";e.Thinking=true;e.Edit=null;e.Detail="思考中";}
+        if(n==4){e.State=Kind.Quota;e.Title="检查页面布局";e.Edit=null;e.Detail="You've hit your usage limit. Try again at 17:30.";}
         return e;
     }
     void CheckView(bool narrow){
@@ -36,9 +37,15 @@ namespace CodexFloat {
             Assert(Math.Abs(r.FontSize-(BodyFontSize-2))<.001,"smaller diff counts");
             Assert(b.ActualWidth>40&&b.TranslatePoint(new Point(b.ActualWidth,0),surface).X<=surface.ActualWidth,"delta visible at "+Width);
           }
-        } else Assert(blocks.Count==2,"hidden");
+        } else Assert(blocks.Count==4,"hidden");
         var title=blocks.Single(x=>x.Text=="核对本周发布清单");
         Assert((InkOf(title)==ColorOf(AlertInk))==options.Private,"title color");
+        var quota=blocks.Single(b=>b.Text=="检查页面布局");
+        Assert((InkOf(quota)==ColorOf(AlertInk))==options.Private,"quota title color");
+        Assert(blocks.Any(b=>b.Text=="额度已耗尽" && InkOf(b)==ColorOf(AlertInk))!=options.Private,"quota body");
+        var clock=blocks.Single(b=>b.Text.Contains(":"));
+        Assert(InkOf(clock)==ColorOf("#B5C1D6"),"quota time color");
+        Assert(Parts<FrameworkElement>(surface).All(x=>x.ToolTip==null),"no row details in either privacy mode");
         var age=blocks.Last(b=>b.Text.Contains("秒前"));
         Assert(InkOf(age)==ColorOf("#B5C1D6"),"age retained");
         if(!options.Private){
@@ -55,7 +62,7 @@ namespace CodexFloat {
             foreach(bool privacy in new[]{false,true}) {
                 var o=new Options{Width=440,MaxRows=3,Private=privacy};
                 var w=new Overlay(o,null);
-                w.Accept((privacy?new[]{2}:new[]{1,3,2}).Select(Sample).ToList());
+                w.Accept((privacy?new[]{2,4}:new[]{1,2,4}).Select(Sample).ToList());
                 var child=(FrameworkElement)w.Content;w.Content=null;
                 child.Width=w.Width;child.Height=w.Height;col.Children.Add(child);
                 child.Measure(new Size(child.Width,child.Height));child.Arrange(new Rect(child.DesiredSize));child.UpdateLayout();
@@ -63,7 +70,7 @@ namespace CodexFloat {
                 w.Close();
             }
             var narrow=new Overlay(new Options{Width=320,MaxRows=3},null);
-            narrow.Accept(new[]{1,2,3}.Select(Sample).ToList());
+            narrow.Accept(new[]{1,2,4}.Select(Sample).ToList());
             var frame=(FrameworkElement)narrow.Content;
             frame.Measure(new Size(narrow.Width,narrow.Height));frame.Arrange(new Rect(0,0,narrow.Width,narrow.Height));frame.UpdateLayout();
             narrow.CheckView(true);
@@ -126,8 +133,6 @@ namespace CodexFloat {
           Assert(Parts<TextBlock>(surface).Any(b=>b.Text==literal.Edit.Label),"signed title is ordinary text");
           Assert(Parts<TextBlock>(surface).Any(b=>b.Inlines.OfType<Run>().Any(r=>r.Text=="+2")),"only computed additions");
           var thought=Sample(3);thought.Id="1";Accept(new List<Entry>{thought});
-          var tip=(ToolTip)Parts<Border>(surface).Single(b=>b.ToolTip is ToolTip).ToolTip;
-          Assert(((TextBlock)tip.Content).Text==thought.Title+"   ·   思考中","only current status on hover");
           Assert(Parts<TextBlock>(surface).Any(b=>b.Text=="思考中") && !Parts<TextBlock>(surface).Any(b=>b.Text.Contains("ThreadList")),"latest only");
           if(moving) Assert(current().Text=="思考中","thinking sweep");
           var answer=Sample(1);answer.Edit=null;answer.Replying=true;answer.Detail="正在回复";
@@ -137,15 +142,39 @@ namespace CodexFloat {
           answer.Replying=false;answer.Detail="第一行\n第二行\n"+new string('字',2000)+"最后";
           Accept(new List<Entry>{answer});await Task.Delay(50);
           Assert(Parts<TextBlock>(surface).Any(b=>b.Text.StartsWith("第一行 第二行 ")),"single line body");
-          tip=(ToolTip)Parts<Border>(surface).Single(b=>b.ToolTip is ToolTip).ToolTip;
-          tip.PlacementTarget=surface;tip.Opacity=0;tip.IsOpen=true;await Task.Delay(100);
-          Assert(tip.Content is TextBox && ((TextBox)tip.Content).Text.EndsWith("最后"),"full multiline hover");
-          tip.IsOpen=false;
-          var retry=Sample(2);retry.Id="1";
+          Assert(Parts<FrameworkElement>(surface).All(x=>x.ToolTip==null),"long text stays inline without a popup");
+          Assert(options.MaxRows==3 && options.KeepVisible,"default to three rows and stay visible when idle");
+          var retry=Sample(2);
           Accept(new List<Entry>{retry});await Task.Delay(200);
           Assert(!Parts<TextBlock>(surface).Any(b=>((SolidColorBrush)b.Foreground).HasAnimatedProperties),"no text animation");
           Assert(!SystemParameters.ClientAreaAnimation || Parts<Grid>(surface).Any(g=>g.HasAnimatedProperties),"icon animation");
-          Console.WriteLine("PASS: gray, sweep direction, loop, phase, idle, privacy, counts, hover, retry");
+          var quota=Sample(4);
+          var alerts=new List<Entry>{retry,Sample(1),Sample(3)};
+          Accept(alerts);
+          Assert(pager.Size==3 && pager.Pages==1 && pager.Current(items).Count()==3,"three chats fit on a page");
+          alerts.Add(quota);
+          Accept(alerts);await Task.Delay(100);
+          Assert(pager.Page==1,"new quota alert brings its page forward");
+          Assert(!Parts<TextBlock>(surface).Any(b=>((SolidColorBrush)b.Foreground).HasAnimatedProperties),"steady quota text");
+          Assert(!SystemParameters.ClientAreaAnimation || Parts<Grid>(surface).Any(g=>g.HasAnimatedProperties),"quota icon animation");
+          Step(1);Accept(alerts);
+          Assert(pager.Page==0,"same alert does not steal the page");
+          var settings=CreateMenuWindow(quota);
+          settings.ShowActivated=false;settings.IsHitTestVisible=false;
+          ((FrameworkElement)settings.Content).Opacity=0;
+          settings.Show();await Task.Delay(100);
+          foreach(double alpha in new[]{.3,.7,1.0}) {
+              Opacity=alpha;
+              Assert(settings.Opacity==.95,"menu opacity independent of overlay");
+              var pickers=Parts<ComboBox>(settings).ToList();
+              Assert(pickers.Count==2,"theme and language");
+              foreach(var picker in pickers) {
+                  var popup=(System.Windows.Controls.Primitives.Popup)picker.Template.FindName("PART_Popup",picker);
+                  Assert(popup.Child.Opacity==.95,"dropdown opacity");
+              }
+          }
+          settings.Close();
+          Console.WriteLine("PASS: gray, sweep direction, loop, phase, idle, privacy, counts, no row popups, retry, quota, paging, menu opacity");
         }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
         finally{Close();Application.Current.Shutdown(Environment.ExitCode);}
     }
@@ -153,7 +182,10 @@ namespace CodexFloat {
  class Showcase {
   [STAThread] static int Main(string[] args){
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-    Loc.Set("zh-CN");Overlay.Save(args[0]);Theme.SetAppearance("dark");
+    Loc.Set("zh-CN");
+    try { Overlay.Save(args[0]); }
+    catch(Exception ex) { Console.Error.WriteLine(ex.Message);return 1; }
+    Theme.SetAppearance("dark");
     var w=new Overlay(new Options{X=-3000,Y=-3000},null){ShowActivated=false,IsHitTestVisible=false};
     ((FrameworkElement)w.Content).Opacity=0;
     w.Show();w.Dispatcher.BeginInvoke(new Action(w.Simulate));

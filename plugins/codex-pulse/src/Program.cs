@@ -11,14 +11,16 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Pulse")]
 [assembly: AssemblyDescription("Codex Pulse for Windows")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 namespace CodexFloat
 {
     internal sealed class Options
     {
-        public bool Private, KeepVisible;
-        public int MaxRows=1;
+        public bool Private;
+        public bool KeepVisible=true;
+        public const int DefaultMaxRows=3;
+        public int MaxRows=DefaultMaxRows;
         public string Language="auto";
         public string Appearance="auto";
         public int Seconds=8;
@@ -44,7 +46,7 @@ namespace CodexFloat
         {
             try {
                 var x=new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(FileName));
-                if(x.MaxRows<1 || x.MaxRows>99) x.MaxRows=1;
+                if(x.MaxRows<1 || x.MaxRows>99) x.MaxRows=DefaultMaxRows;
                 x.Width=ClampWidth(x.Width);
                 x.Language=Loc.Option(x.Language);
                 x.Appearance=Theme.Option(x.Appearance);

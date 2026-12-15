@@ -8,7 +8,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-TW-dark.png">
-  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 浮窗中的檔案變更、斷線重試、已完成工作與右鍵選單" width="841">
+  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 浮窗中的檔案變更、斷線重試、額度用盡提醒、已完成工作與右鍵選單" width="841">
 </picture>
 
 [淺色](docs/screenshots/zh-TW-light.png) · [深色](docs/screenshots/zh-TW-dark.png)
@@ -19,11 +19,11 @@
 
 1. 在 Windows 10 或 11（x64）上開啟 Codex 桌面版，登入並開始對話。
 2. 從 Releases 下載 **CodexPulse-Windows-x64-zh-TW.zip** 並完整解壓縮。進入 `CodexPulse` 資料夾，按兩下 `plugins/codex-pulse/CodexPulse.exe`。程式未經數位簽章，原始碼壓縮檔須自行編譯。
-3. 預設顯示一段對話，閒置 12 秒後自動隱藏。啟動新工作或按一下系統匣的聲波圖示即可再次顯示。
+3. 預設同時顯示最多 3 則對話，閒置時保持顯示。如需自動收起，請在右鍵選單勾選「閒置時自動收起」。連續 12 秒沒有需要留意的對話時，浮窗就會收起。
 
 ## 操作方式
 
-- 按一下任一列即可開啟對應的對話。將滑鼠停在該列可暫停輪播，捲動滾輪即可閱讀目前的訊息、指令輸出或檔案差異。
+- 將滑鼠停在浮窗上可暫停輪播。按一下任一列，即可在 Codex 開啟對應的對話並查看詳情。
 - 拖曳中央可移動浮窗，拖曳左右邊緣可調整寬度。按右鍵可設定顯示筆數上限、輪播間隔、不透明度、語言和佈景主題。
 - 工作進行時，亮光會從左到右掃過文字。紅綠數字表示檔案增刪行數。斷線重試時，紅色連線圖示會閃爍。已完成的對話僅在未讀時顯示。
 

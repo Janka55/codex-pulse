@@ -225,6 +225,23 @@ def fixture(folder, updated):
         hist.execute("UPDATE thread_items SET completed_at_ms=? WHERE thread_id=? AND item_type='agentMessage'", (now-1000,identity(56)))
     thread(57)
     item(57,"agentMessage",text="修订后" if updated else "初稿")
+    for n, error in [
+        (58, {"codexErrorInfo":"usageLimitExceeded", "message":"You've hit your usage limit. Try again at 17:30."}),
+        (59, {"codexErrorInfo":"rateLimitExceeded", "message":"Rate limit exceeded. Check your quota."}),
+        (60, None),
+    ]:
+        thread(n, "failed")
+        hist.execute("UPDATE thread_turns SET error_json=? WHERE thread_id=?",
+                     (json.dumps(error) if error else None, identity(n)))
+    item(60, "error", error={"code":"insufficient_quota"})
+    thread(61)
+    item(61, "streamError", willRetry=True, error={"type":"usage_limit_reached"})
+    if updated:
+        item(61, "agentMessage", text="继续处理")
+    thread(62)
+    item(62, "agentMessage", text="You've hit your usage limit")
+    thread(63)
+    item(63, "mcpToolCall", tool="demo", status="failed", error={"code":"insufficient_quota"})
     logs.commit()
     logs.close()
     if updated:

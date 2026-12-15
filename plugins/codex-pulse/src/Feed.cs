@@ -8,15 +8,16 @@ using System.Web.Script.Serialization;
 
 namespace CodexFloat
 {
-    internal enum Kind { Retry, Approval, Waiting, Blocked, Failed, Quiet, Active, Unread, Stopped }
+    internal enum Kind { Retry, Quota, Approval, Waiting, Blocked, Failed, Quiet, Active, Unread, Stopped }
 
     internal sealed class Entry
     {
-        public string Id, Turn, Title, Detail, Token, ActionStatus, ItemOrdinal;
+        public string Id, Turn, Title, Detail, Token, ActionStatus;
         public bool Thinking, Replying, TitleFromPreview, Recovered, ConnectionFailure;
         public EditStats Edit;
         public long Progress,RetrySince;
         public bool Disconnected {get{return State==Kind.Retry || ConnectionFailure;}}
+        public bool Alert {get{return Disconnected || State==Kind.Quota;}}
         internal Entry Copy(){return (Entry)MemberwiseClone();}
         public Kind State;
         public long Updated, Started, DurationMs;
@@ -35,6 +36,7 @@ namespace CodexFloat
             {
                 switch(State) {
                     case Kind.Retry: return Loc.T("Reconnecting");
+                    case Kind.Quota: return Loc.T("Usage limit reached");
                     case Kind.Approval: return Loc.T("Approval");
                     case Kind.Waiting: return Loc.T("Your reply");
                     case Kind.Blocked: return Loc.T("Blocked");
@@ -195,8 +197,8 @@ namespace CodexFloat
         // in-place revision forces a reread, even if the new text is identical.
         sealed class Update
         {
-            public string Token,Body,Question,ActionStatus,ItemOrdinal;
-            public bool Thinking;
+            public string Token,Body,Question,ActionStatus;
+            public bool Thinking,Quota;
             public EditStats Edit;
             public long Timestamp,Checked,Progress,Retry;
         }
@@ -208,7 +210,7 @@ namespace CodexFloat
             var head=history.Rows("SELECT item_type,"+TimeColumn+",rollout_ordinal,completed_at_ms,started_at_ms"+revision+
                 Recent+" AND item_type NOT IN ('functionCallOutput','hookPrompt') "+order+"LIMIT 1",e.Id,e.Turn).FirstOrDefault();
             if(head==null) return new Update();
-            string token=Loc.Code+"|"+String.Join("|",head)+"|"+live;
+            string token=Loc.Code+"|"+String.Join("|",head)+"|"+e.State;
             Update old;
             if(cache.TryGetValue(e.Key,out old) && old.Token==token && (!live || !historyChanged) &&
                 Clock.Now-old.Checked < (live?(revision==""?3000:15000):60000)) return old;
@@ -220,20 +222,21 @@ namespace CodexFloat
                     order+"LIMIT 24)",e.Id,e.Turn).FirstOrDefault();
                 if(progress!=null) u.Progress=Clock.Stamp(progress[0]);
             }
+            bool isError=type=="error" || type=="streamError" || type=="retry" || type=="reconnecting";
+            if(e.State==Kind.Failed && !isError) return u;
             if(type!="reasoning") {
                 var raw=history.Rows("SELECT "+payload+Recent+" AND rollout_ordinal=CAST(? AS INTEGER) LIMIT 1",
                     e.Id,e.Turn,head[2]).FirstOrDefault();
                 if(raw!=null) {
                     string json=raw[1]??"{}";
                     bool? finished=Clock.Stamp(head[3])>0 ? true : live ? false : (bool?)null;
-                    u.Body=Preview.Format(type,json,finished,out u.Question,out u.ActionStatus,out u.Edit);
-                    if(type=="commandExecution" || type=="fileChange" || type=="mcpToolCall" || type=="dynamicToolCall" || type=="toolCall" || type=="webSearch" || type=="plan")
-                        u.ItemOrdinal=head[2];
-                    if(live && (type=="error" || type=="streamError" || type=="retry" || type=="reconnecting")
-                        && Preview.Retrying(type,json)) u.Retry=u.Timestamp;
+                    if(isError && e.State!=Kind.Unread) u.Body=Preview.QuotaDetail(json);
+                    u.Quota=u.Body!=null;
+                    if(!u.Quota) u.Body=Preview.Format(type,json,finished,out u.Question,out u.ActionStatus,out u.Edit);
+                    if(live && isError && !u.Quota && Preview.Retrying(type,json)) u.Retry=u.Timestamp;
                 }
             }
-            if(live && u.Question==null) {
+            if(live && !u.Quota && u.Question==null) {
                 // A pending async question keeps its badge while later work leads the line.
                 var candidates=history.Rows("SELECT "+payload+Recent+@"AND (item_type='userMessage'
                     OR (item_type='agentMessage' AND item_json LIKE '%""questions""%[%')
@@ -253,13 +256,13 @@ namespace CodexFloat
             var u=Events(history,e,live);
             e.Detail=u.Body??(live?Loc.T("Processing your request"):Loc.T("Task ended. Click to open the chat."));
             e.Token=u.Token;e.Edit=u.Edit;e.ActionStatus=u.ActionStatus;
-            e.ItemOrdinal=u.ItemOrdinal;
             e.Progress=u.Progress;e.RetrySince=u.Retry;
+            if(live && u.Timestamp>0) e.Updated=Math.Max(e.Started,u.Timestamp);
+            if(u.Quota) {e.State=Kind.Quota;e.Token=null;return;}
             if(!live) return;
-            if(u.Timestamp>0) e.Updated=Math.Max(e.Started,u.Timestamp);
             var stamp=Math.Max(Approval.Stamp(local,e.Id,e.Turn),Approval.Stamp(Path.Combine(local,"approvals"),e.Id,e.Turn));
             if(stamp>0 && stamp>=e.Updated && Clock.Now-stamp<Clock.Day) {
-                e.State=Kind.Approval;e.Edit=null;e.ItemOrdinal=null;
+                e.State=Kind.Approval;e.Edit=null;
                 e.Detail=Loc.T("Review a new permission request in Codex");e.Updated=stamp;
             } else if(!String.IsNullOrEmpty(u.Question)) {
                 e.State=u.Question==Preview.ApprovalHint?Kind.Approval:Kind.Waiting;
@@ -267,7 +270,7 @@ namespace CodexFloat
             } else if(e.State==Kind.Blocked) {
                 e.Detail=u.Body??Loc.T("Open the chat to see what’s blocking progress");
             } else if(e.State==Kind.Active && e.Updated<Clock.Now-4*Clock.Minute) {
-                e.State=Kind.Quiet;e.Detail=Loc.T("No recent updates");e.Edit=null;e.ItemOrdinal=null;
+                e.State=Kind.Quiet;e.Detail=Loc.T("No recent updates");e.Edit=null;
             }
             e.Thinking=u.Thinking && e.State==Kind.Active;
             if(e.Thinking) e.Detail=Loc.T("Thinking");
@@ -289,21 +292,6 @@ namespace CodexFloat
                 (now/1000).ToString(),"turn.id=\""+turn+"\"").FirstOrDefault();
             long stamp=row==null?0:Clock.Stamp(row[0]);
             return stamp>since && stamp<=now ? stamp : 0;
-        }
-        // Load additional text only for the particular item being hovered.
-        // Do not retain command output, patches or tool results in the feed.
-        internal string Expanded(Entry e)
-        {
-            if(e.ItemOrdinal==null || e.Disconnected || e.Thinking || e.Replying) return null;
-            try {
-                using(var db=new ReadDb(Locate("thread_history"))) {
-                    var row=db.Rows("SELECT item_type,item_json"+Recent+
-                        " AND rollout_ordinal=CAST(? AS INTEGER) AND item_type IN ('commandExecution','fileChange','mcpToolCall','dynamicToolCall','toolCall','webSearch','plan')"+
-                        " AND length(CAST(item_json AS BLOB))<=8388608 LIMIT 1",e.Id,e.Turn,e.ItemOrdinal).FirstOrDefault();
-                    return row==null?null:Preview.Expanded(row[0],row[1],e.Detail);
-                }
-            } catch(IOException) {return null;} catch(UnauthorizedAccessException) {return null;}
-              catch(ArgumentException) {return null;} catch(InvalidOperationException) {return null;}
         }
         bool historyChanged;
         public List<Entry> Read(){return Read(true);}
@@ -343,12 +331,20 @@ namespace CodexFloat
                         Updated=live?Math.Max(started,Clock.Stamp(t[2])):end>0?end:Clock.Stamp(t[2])};
                     if(kind==Kind.Unread) long.TryParse(turn[5],out e.DurationMs);
                     if(String.IsNullOrWhiteSpace(e.Title)) e.Title=Loc.T("Untitled chat");
-                    if(kind==Kind.Failed) {
-                        e.Detail=Preview.Error(turn[4])??Loc.T("Task failed. Check the chat.");
+                    string quota=kind==Kind.Unread?null:Preview.QuotaDetail(turn[4]);
+                    if(kind==Kind.Failed && String.IsNullOrWhiteSpace(turn[4])) {
+                        // Some clients persist the final error only on the latest item.
+                        var item=Events(hist,e,false);
+                        if(item.Quota) quota=item.Body;
+                    }
+                    if(quota!=null) {
+                        e.State=Kind.Quota;e.Detail=quota;
+                    } else if(kind==Kind.Failed) {
+                        e.Detail=Preview.Error(turn[4]);
                         e.ConnectionFailure=Preview.ConnectionError(turn[4]);
                     } else {
                         Describe(e,hist,live);
-                        if(kind==Kind.Active && Preview.Retrying("error",turn[4]) && e.RetrySince==0)
+                        if(kind==Kind.Active && e.State!=Kind.Quota && Preview.Retrying("error",turn[4]) && e.RetrySince==0)
                             e.RetrySince=e.Updated;
                     }
                     list.Add(e);

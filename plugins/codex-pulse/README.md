@@ -21,21 +21,23 @@ In a new Codex chat, select Codex Pulse and try one of these requests.
 
 ## Window and settings
 
-- Click a row to open the chat through the local Codex link handler. Hover to pause rotation, then scroll to read the current item. The tooltip can show command output, paths and patches. It has no history.
-- Drag the center to move the window or either side to resize it (320–640, default 480). Right-click to change the number of rows (1–99, default 1), page interval (1–3600 seconds, default 8), or opacity (30–100% in steps of 5, default 70%). Extra chats rotate in pages that fit your screen.
+- Hover to pause rotation. Click a row to open the chat in Codex and see the full details.
+- Drag the center to move the window or either side to resize it (320–640, default 480). Right-click to change the number of rows (1–99, default 3), page interval (1–3600 seconds, default 8), or opacity (30–100% in steps of 5, default 70%). Extra chats rotate in pages that fit your screen. The context menu and dropdowns stay at 95% opacity.
 - Language and theme follow Codex until you select a value. If no language is set, the overlay checks Windows and falls back to English for unsupported languages. Chat text stays in the original language. Choose Restore defaults twice to reset preferences, including size and position. Closing the menu cancels the reset.
 
 ## Status and alerts
 
 A retry brings the affected page forward. The red connection icon flashes and the counter appears when available. The overlay reads Codex retry events without probing the network. A tool error alone does not trigger a disconnect alert.
 
-Chats waiting for approval or input, blocked chats and errors appear before routine activity. Four minutes without an update triggers a check reminder. Only unread completions appear. Opening the chat lets Codex manage its read status. The overlay hides after 12 idle seconds. If you minimized it yourself, use the tray icon to restore it.
+When Codex reports that the usage limit has been reached, the overlay switches to that page and flashes a red gauge. Open the chat to see the original error and any reset time. A rate limit alone does not trigger this alert.
+
+Chats waiting for approval or input, blocked chats and errors appear before routine activity. Four minutes without an update triggers a check reminder. Only unread completions appear. Opening the chat lets Codex manage its read status. The overlay stays visible by default. Enable **Hide when idle** to hide it after 12 seconds with no chats to show. If you minimized it yourself, use the tray icon to restore it.
 
 Running chats use relative time. Other rows show local time in HH:mm. Completed turns show elapsed time only when Codex records it. The overlay shows the latest event, including context compaction. Reply text can arrive after generation ends. Only the phase is shown while thinking. Green and red counts come from actual file changes.
 
 ## Privacy and compatibility
 
-The overlay reads local Codex data and never calls a model or uploads chats. Commands, paths and output may contain secrets. Hide chat content also hides tooltip details but leaves titles visible. Minimize the overlay before sharing a screen if titles are sensitive.
+The overlay reads local Codex data and never calls a model or uploads chats. Commands, paths and output may contain secrets. Hide chat content leaves titles visible. Minimize the overlay before sharing a screen if titles are sensitive.
 
 The optional PermissionRequest hook stores a timestamp marker for the current turn. It cannot approve or reject a request. Review the hook in Codex before enabling it. When switching accounts, quit the overlay and reopen it from a chat in the target account.
 

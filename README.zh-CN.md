@@ -8,7 +8,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-CN-dark.png">
-  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 浮窗中的文件改动、断网重试、已完成任务和右键菜单" width="841">
+  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 浮窗中的文件改动、断网重试、额度耗尽提醒、已完成任务和右键菜单" width="841">
 </picture>
 
 [浅色](docs/screenshots/zh-CN-light.png) · [深色](docs/screenshots/zh-CN-dark.png)
@@ -19,11 +19,11 @@
 
 1. 在 Windows 10 或 11（x64）上打开 Codex 桌面端，登录并发起一次对话。
 2. 从 Releases 下载 **CodexPulse-Windows-x64-zh-CN.zip** 并完整解压。进入 `CodexPulse` 目录，双击 `plugins/codex-pulse/CodexPulse.exe`。程序未签名，源码压缩包需要自行编译。
-3. 默认显示一条对话，空闲 12 秒后自动收起。启动新任务或点击系统托盘中的声波图标即可唤起。
+3. 默认同时最多显示 3 条对话，空闲时保持可见。如需自动收起，右键勾选「空闲时自动收起」，连续 12 秒没有待关注的对话时浮窗就会收起。
 
 ## 怎么用
 
-- 单击一行打开对应对话。悬停暂停轮播，滚动鼠标滚轮查看当前消息、命令输出或文件差异。
+- 悬停暂停轮播。单击一行，在 Codex 中打开对应对话查看详情。
 - 拖动中间移动浮窗，拖动左右边缘调整宽度。右键可设置最多显示条数、轮播间隔、不透明度、语言和主题。
 - 对话运行时，文字会循环扫光。红绿数字来自文件增删统计。断网重试时，红色连接图标会闪烁。已完成的对话只在未读时展示。
 

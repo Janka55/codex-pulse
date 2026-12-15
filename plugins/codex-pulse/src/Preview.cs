@@ -66,7 +66,7 @@ namespace CodexFloat
             if (i > 0 && Char.IsHighSurrogate(s[i - 1])) i--;
             return s.Substring(0, i).TrimEnd() + "…";
         }
-        // Keep source text intact for hover. The one-line view is laid out separately.
+        // Normalize line breaks only at display time.
         public static string Clean(string text, int limit, bool original=false)
         {
             if(String.IsNullOrWhiteSpace(text) || limit<=0) return "";

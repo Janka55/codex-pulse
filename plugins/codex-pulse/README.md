@@ -25,6 +25,12 @@ In a new Codex chat, select Codex Pulse and try one of these requests.
 - Drag the center to move the window or either side to resize it (320–640, default 480). Right-click to change the number of rows (1–99, default 3), page interval (1–3600 seconds, default 8), or opacity (30–100% in steps of 5, default 70%). Extra chats rotate in pages that fit your screen. The context menu and dropdowns stay at 95% opacity.
 - Language and theme follow Codex until you select a value. If no language is set, the overlay checks Windows and falls back to English for unsupported languages. Chat text stays in the original language. Choose Restore defaults twice to reset preferences, including size and position. Closing the menu cancels the reset.
 
+## Updates
+
+Open the GitHub icon under **Related links** to visit the project. On launch, packaged builds check GitHub once for a newer stable release. No chat data is sent. Choose **Update to** to download the matching ZIP. The percentage and ring show download progress. At 100%, leave the overlay running while it verifies the package and restarts.
+
+Updates preserve your preferences. Keep the extracted folder intact. Source checkouts and older packages without an inventory require a manual upgrade. A local plugin installation also needs the Codex CLI. If verification fails or files are in use, close any tools using the folder and try again.
+
 ## Status and alerts
 
 A retry brings the affected page forward. The red connection icon flashes and the counter appears when available. The overlay reads Codex retry events without probing the network. A tool error alone does not trigger a disconnect alert.

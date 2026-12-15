@@ -10,7 +10,7 @@ if ((Get-Content -Raw -Encoding UTF8 "$plugin\.codex-plugin\plugin.json" | Conve
 }
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
-foreach ($suite in @('PreviewTests','LocaleTests')) {
+foreach ($suite in @('PreviewTests','LocaleTests','UpdateTests')) {
     $output = "$dist\$suite.exe"
     & "$plugin\Build.ps1" -Output $output -TestMain "CodexFloat.$suite" -TestSource "$plugin\tests\$suite.cs"
     & $output

@@ -29,7 +29,7 @@ namespace CodexFloat
                     VerticalScrollBarVisibility='Hidden' Focusable='False'/>
     </Border>
   </ControlTemplate>
-  <ControlTemplate x:Key='Step' TargetType='RepeatButton'>
+  <ControlTemplate x:Key='Step' TargetType='ButtonBase'>
     <Border x:Name='Surface' Background='Transparent' CornerRadius='5' BorderThickness='1'>
       <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
     </Border>

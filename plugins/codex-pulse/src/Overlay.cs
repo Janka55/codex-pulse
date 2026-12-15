@@ -159,7 +159,11 @@ namespace CodexFloat
             while(source!=null && source!=this) {
                 var b=source as Border;
                 if(b!=null && b.DataContext is Entry) return b;
-                source=VisualTreeHelper.GetParent(source);
+                // Inline runs (including the edit counts) belong to the content tree.
+                var content=source as ContentElement;
+                if(content!=null) source=ContentOperations.GetParent(content)??LogicalTreeHelper.GetParent(content);
+                else if(source is Visual) source=VisualTreeHelper.GetParent(source);
+                else return null;
             }
             return null;
         }
@@ -196,6 +200,7 @@ namespace CodexFloat
             timer.Interval=TimeSpan.FromMilliseconds(250);
             timer.Tick+=delegate { Tick(); };
             timer.Start();Tick();
+            InitializeUpdates();
         }
         bool Hover {get { return IsMouseOver || (menu!=null && menu.IsVisible) || press.HasValue; }}
         void Tick()
@@ -471,6 +476,11 @@ namespace CodexFloat
             if(IsVisible || feed==null) add(Loc.T("Minimize to tray"),"",()=>Command("hide"));
             else add(Loc.T("Show overlay"),"",()=>Command("show"));
 
+            // Project and maintenance
+            line();
+            list.Children.Add(ProjectLinks(invoke));
+            if(available!=null) list.Children.Add(UpdateRow());
+
             // Reset and quit
             line();
             list.Children.Add(ResetRow());
@@ -514,7 +524,7 @@ namespace CodexFloat
                 }));
             };
             win.Closed+=delegate {
-                if(menu==win) {menu=null;refreshPages=null;}
+                if(menu==win) {menu=null;refreshPages=null;refreshUpdate=null;}
                 options.Save();ResetTimer();emptyTime=Clock.Now;
             };
             win.Show();

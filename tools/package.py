@@ -19,6 +19,9 @@ for language in LANGUAGES:
     required.update([guide, PLUGIN + guide])
     for theme in ("light", "dark"):
         required.add(f"docs/screenshots/{language}-{theme}.png")
+required.update(PLUGIN + item for item in (
+    "Update.ps1", "assets/Octicons-LICENSE.txt", "src/Updates.cs", "tests/UpdateTests.cs"
+))
 if not required.issubset(files):
     raise RuntimeError(f"Missing files: {required - files.keys()}")
 files[PLUGIN + "CodexPulse.exe"] = dist / "CodexPulse.exe"
@@ -47,6 +50,12 @@ for language in LANGUAGES:
     localized = render(language)
     payload = {name: localized[name].encode("utf-8") if name in localized else source.read_bytes()
                for name, source in files.items()}
+    # Only intact release packages can replace themselves. Never overwrite a checkout.
+    payload[PLUGIN + "release.json"] = json.dumps({
+        "language": language,
+        "version": json.loads(payload[PLUGIN + "plugin.json"])["version"],
+        "files": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(payload.items())},
+    }, indent=2).encode("utf-8")
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
         for name in sorted(payload):
             out.writestr("CodexPulse/" + name, payload[name])

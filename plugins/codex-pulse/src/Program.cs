@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Pulse")]
 [assembly: AssemblyDescription("Codex Pulse for Windows")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 namespace CodexFloat
 {
@@ -66,7 +66,7 @@ namespace CodexFloat
     }
     internal static class Program
     {
-        const string Prefix=@"Local\CodexPulse_28B7167C_";
+        internal const string Prefix=@"Local\CodexPulse_28B7167C_";
         static readonly string[] Ops={"show","rows","language","exit","hide","next"};
         static readonly List<EventWaitHandle> events=new List<EventWaitHandle>();
         static readonly List<RegisteredWaitHandle> handles=new List<RegisteredWaitHandle>();
@@ -124,6 +124,10 @@ namespace CodexFloat
                 if(args.Length!=2 || (args[1]!="auto" && Loc.Option(args[1])=="auto")) return 2;
                 input=Array.IndexOf(WireCodes,args[1])+1;
             }
+            // During handoff only the updater's restart may acquire the instance lock.
+            string handoff=Environment.GetEnvironmentVariable("CODEX_PULSE_HANDOFF");
+            Environment.SetEnvironmentVariable("CODEX_PULSE_HANDOFF",null);
+            if(!UpdateGate.AllowStart(handoff)) return 0;
             bool first;
             using(var single=new Mutex(true,Prefix+"Owner",out first))
             using(var data=MemoryMappedFile.CreateOrOpen(Prefix+"Settings",8,MemoryMappedFileAccess.ReadWrite))
@@ -155,7 +159,7 @@ namespace CodexFloat
                     Theme.SetAppearance(o.Appearance);
                     Loc.Apply(o.Language,Theme.Locale);
                     var feed = new Feed(root,Options.Dir,Environment.GetEnvironmentVariable("CODEX_THREAD_ID"));
-                    var win=new Overlay(o,feed);
+                    var win=new Overlay(o,feed){FollowPid=host==null?0:host.Id, Handoff=handoff};
                     app.MainWindow=win;
                     if(host!=null) {
                         try {CloseWith(host,win);}

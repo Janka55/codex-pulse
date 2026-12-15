@@ -31,6 +31,8 @@ namespace CodexFloat {
         if(!options.Private){
           Assert(runs.Count==2,"delta count");
           foreach(var r in runs){
+            var target=Hit(r);
+            Assert(target!=null && ((Entry)target.DataContext).Edit!=null,"inline diff click resolves its chat");
             var brush=(SolidColorBrush)r.Foreground;
             Assert(brush.Color==ColorOf(r.Text[0]=='+'?AdditionInk:AlertInk) && !brush.HasAnimatedProperties,"delta steady");
             var b=(TextBlock)r.Parent;
@@ -172,6 +174,55 @@ namespace CodexFloat {
                   var popup=(System.Windows.Controls.Primitives.Popup)picker.Template.FindName("PART_Popup",picker);
                   Assert(popup.Child.Opacity==.95,"dropdown opacity");
               }
+          }
+          Assert(Parts<Button>(settings).Single(b=>b.Name=="GitHub").IsEnabled,"GitHub link");
+          Assert(!Parts<Border>(settings).Any(b=>b.Name=="InstallUpdate"),"no offer by default");
+          await CheckQuietly(delegate {throw new IOException("Offline");});
+          Assert(available==null,"silent offline check");
+          int checks=0;
+          using(var resume=new System.Threading.ManualResetEventSlim()) {
+              var pending=CheckQuietly(delegate {
+                  checks++;
+                  if(!resume.Wait(3000)) throw new TimeoutException();
+                  return new Release{Tag="v1.10.0"};
+              });
+              var before=CreateMenu(quota);
+              before.Opacity=0;
+              settings.Content=before;
+              settings.UpdateLayout();
+              Assert(!pending.IsCompleted && Parts<Button>(settings).Any(b=>b.Name=="GitHub"),"menu usable during check");
+              resume.Set();
+              await pending;
+              Assert(checks==1 && available!=null && settings.Content==before &&
+                  !Parts<Border>(settings).Any(b=>b.Name=="InstallUpdate"),"one check and no menu changes");
+          }
+          foreach(var code in Loc.Codes) {
+              Loc.Set(code);
+              var panel=CreateMenu(quota);
+              panel.Opacity=0;
+              settings.Content=panel;
+              settings.UpdateLayout();
+              var button=Parts<Border>(panel).Single(b=>b.Name=="InstallUpdate");
+              var label=Parts<TextBlock>(button).First();
+              Assert(label.Text==Loc.T("Update to {0}",available.Tag),code+" update label");
+              var ring=Parts<Grid>(button).Single(b=>b.Name=="ProgressRing");
+              var percent=Parts<TextBlock>(button).Single(b=>b.Name=="UpdatePercent");
+              Assert(!ring.IsVisible && button.IsEnabled,code+" idle update button");
+              updating=true;
+              double anchor=-1,numberX=-1,titleX=-1;
+              foreach(int value in new[]{0,9,10,50,99,100}) {
+                  downloaded=value;
+                  refreshUpdate();
+                  settings.UpdateLayout();
+                  Assert(!button.IsEnabled && percent.Text==value+"%" && ring.IsVisible,code+" updating");
+                  double x=ring.TranslatePoint(new Point(),panel).X;
+                  double y=percent.TranslatePoint(new Point(),panel).X;
+                  double z=label.TranslatePoint(new Point(),panel).X;
+                  if(value==0){anchor=x;numberX=y;titleX=z;}
+                  Assert(x==anchor && y==numberX && z==titleX && y+percent.ActualWidth<x,code+" stable progress columns");
+              }
+              updating=false;
+              downloaded=0;
           }
           settings.Close();
           Console.WriteLine("PASS: gray, sweep direction, loop, phase, idle, privacy, counts, no row popups, retry, quota, paging, menu opacity");

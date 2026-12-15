@@ -17,6 +17,15 @@ namespace CodexFloat {
          foreach(var part in Parts<T>(VisualTreeHelper.GetChild(obj,i))) yield return part;
     }
     static void Assert(bool good,string test){if(!good)throw new InvalidOperationException(test);}
+    static void AssertToolWindow(Window window,string name) {
+        var handle=new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        int style=GetWindowLong(handle,GWL_EXSTYLE);
+        Assert(handle!=IntPtr.Zero && (style & WS_EX_TOOLWINDOW)!=0 && (style & WS_EX_APPWINDOW)==0,
+            name+" excluded from the task switcher");
+        Assert(!window.ShowInTaskbar && window.Topmost && window.AllowsTransparency,name+" overlay flags");
+        const int WS_EX_NOACTIVATE=0x08000000;
+        Assert((style & WS_EX_NOACTIVATE)==0,name+" still accepts focus");
+    }
     static Color InkOf(TextBlock b){return ((SolidColorBrush)b.Foreground).Color;}
     internal static Entry Sample(int n){
         var e=new Entry{Id=n.ToString(),Turn="turn",Title="修复对话列表的滚动位置",Detail="ThreadList.tsx · +37 −12",Edit=new EditStats("ThreadList.tsx",37,12),Token="zh-CN|test",State=Kind.Active,Updated=Clock.Now-12000};
@@ -166,10 +175,24 @@ namespace CodexFloat {
           Assert(!SystemParameters.ClientAreaAnimation || Parts<Grid>(surface).Any(g=>g.HasAnimatedProperties),"quota icon animation");
           Step(1);Accept(alerts);
           Assert(pager.Page==0,"same alert does not steal the page");
+          AssertToolWindow(this,"overlay");
+          Command("hide");
+          var trayMenu=CreateMenuWindow(null);
+          trayMenu.ShowActivated=false;trayMenu.IsHitTestVisible=false;
+          ((FrameworkElement)trayMenu.Content).Opacity=0;
+          trayMenu.Show();
+          AssertToolWindow(trayMenu,"tray menu");
+          trayMenu.Close();
+          Command("show");
+          AssertToolWindow(this,"restored overlay");
           var settings=CreateMenuWindow(quota);
+          settings.Owner=this;
           settings.ShowActivated=false;settings.IsHitTestVisible=false;
           ((FrameworkElement)settings.Content).Opacity=0;
           settings.Show();await Task.Delay(100);
+          AssertToolWindow(settings,"overlay menu");
+          Assert(Parts<TextBox>(settings).Count(t=>t.Focusable && t.IsEnabled && !t.IsReadOnly)==2,
+              "both menu number fields are editable");
           foreach(double alpha in new[]{.3,.7,1.0}) {
               Opacity=alpha;
               Assert(settings.Opacity==.95,"menu opacity independent of overlay");
@@ -260,7 +283,7 @@ namespace CodexFloat {
               downloaded=0;
           }
           settings.Close();
-          Console.WriteLine("PASS: overlay, paging, menu opacity, version, async checks, install guards, progress and retry");
+          Console.WriteLine("PASS: overlay and menu tool styles, tray restore, paging, opacity, version, async checks, install guards, progress and retry");
         }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
         finally{Close();Application.Current.Shutdown(Environment.ExitCode);}
     }

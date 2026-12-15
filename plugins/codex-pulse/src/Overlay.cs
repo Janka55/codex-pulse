@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
@@ -40,6 +41,22 @@ namespace CodexFloat
         bool dragging;
         Entry pressedEntry;
         static string Caption {get{return "Codex Pulse · "+Loc.T("Chat activity");}}
+
+        const int GWL_EXSTYLE=-20, WS_EX_TOOLWINDOW=0x80, WS_EX_APPWINDOW=0x40000;
+        [DllImport("user32.dll",EntryPoint="GetWindowLongW")]
+        static extern int GetWindowLong(IntPtr hwnd,int index);
+        [DllImport("user32.dll",EntryPoint="SetWindowLongW")]
+        static extern int SetWindowLong(IntPtr hwnd,int index,int value);
+
+        // Set the native style before first show. WPF needs WindowStyle.None for
+        // transparency, and the settings window must still accept keyboard focus.
+        static void UseToolWindowStyle(object sender,EventArgs args)
+        {
+            var hwnd=new WindowInteropHelper((Window)sender).Handle;
+            int style=GetWindowLong(hwnd,GWL_EXSTYLE);
+            SetWindowLong(hwnd,GWL_EXSTYLE,(style | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW);
+        }
+
         public Overlay(Options o,Feed f)
         {
             options=o;feed=f;
@@ -48,6 +65,7 @@ namespace CodexFloat
             Title=Caption;
             Background=Brushes.Transparent; AllowsTransparency=true; WindowStyle=WindowStyle.None;
             Topmost=true;ShowInTaskbar=false; ShowActivated=false; ResizeMode=ResizeMode.NoResize;
+            SourceInitialized+=UseToolWindowStyle;
             UseLayoutRounding=true;SnapsToDevicePixels=true;
             TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
             TextOptions.SetTextRenderingMode(this,TextRenderingMode.Grayscale);
@@ -506,6 +524,7 @@ namespace CodexFloat
                 UseLayoutRounding=true,SnapsToDevicePixels=true,Content=panel,SizeToContent=SizeToContent.WidthAndHeight,
                 Left=Math.Max(area.Left*x,Math.Min(pos.X*x,area.Right*x-w-3)),
                 Top=Math.Max(area.Top*y,Math.Min(pos.Y*y,area.Bottom*y-h-3))};
+            win.SourceInitialized+=UseToolWindowStyle;
             win.Opacity=MenuOpacity;
             TextOptions.SetTextFormattingMode(win,TextFormattingMode.Display);
             return win;

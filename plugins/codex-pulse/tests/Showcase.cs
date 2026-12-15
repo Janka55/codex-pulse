@@ -30,6 +30,11 @@ namespace CodexFloat {
         var runs=blocks.SelectMany(b=>b.Inlines.OfType<Run>()).Where(r=>r.Text=="+37"||r.Text=="−12"||r.Text=="+148"||r.Text=="−63").ToList();
         if(!options.Private){
           Assert(runs.Count==2,"delta count");
+          var counts=(TextBlock)runs[0].Parent;
+          var filename=blocks.Single(b=>b.Text=="ThreadList.tsx");
+          double baseline=filename.TranslatePoint(new Point(0,filename.BaselineOffset),surface).Y;
+          Assert(Math.Abs(counts.TranslatePoint(new Point(0,counts.BaselineOffset),surface).Y-baseline)<.01,
+              "filename and diff counts share a baseline at width "+Width);
           foreach(var r in runs){
             var target=Hit(r);
             Assert(target!=null && ((Entry)target.DataContext).Edit!=null,"inline diff click resolves its chat");

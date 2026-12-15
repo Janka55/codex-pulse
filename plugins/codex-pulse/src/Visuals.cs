@@ -219,6 +219,11 @@ namespace CodexFloat
             row.HorizontalAlignment=HorizontalAlignment.Left;
             var counts=Text("",14,Ink);
             counts.FontSize=BodyFontSize-2;Counts(counts,e.Edit);
+            // Align the two font sizes by their measured baselines after WPF lays out the row.
+            line.VerticalAlignment=counts.VerticalAlignment=VerticalAlignment.Top;
+            row.SizeChanged+=delegate {
+                counts.RenderTransform=new TranslateTransform(0,line.BaselineOffset-counts.BaselineOffset);
+            };
             Put(row,0,line);Put(row,1,counts,8);
             return row;
         }

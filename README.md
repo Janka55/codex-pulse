@@ -8,7 +8,7 @@ Keep an eye on Codex without switching windows. This small, always-on-top overla
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en-dark.png">
-  <img src="docs/screenshots/en-light.png" alt="Codex Pulse showing file edits, connection retries, a usage limit alert, a completed task and the right-click menu" width="841">
+  <img src="docs/screenshots/en-light.png" alt="Codex Pulse with sample chats, file edits, retry and quota alerts, and the GitHub link and current version in the context menu" width="841">
 </picture>
 
 [Light](docs/screenshots/en-light.png) · [Dark](docs/screenshots/en-dark.png)
@@ -26,6 +26,7 @@ The ZIP language sets the marketplace listing and starter prompts. All packages 
 - Hover to pause rotation. Click a row to open the chat in Codex and see the full details.
 - Drag the middle to move the overlay or either edge to resize it. Right-click to set the row limit, rotation interval, opacity, language, and theme.
 - Active text shimmers. Green and red counts come from file edits. A red connection icon flashes during retries. Finished chats appear while unread.
+- Right-click to see **Current version**. The Windows release checks GitHub at startup. When a newer version is available, click **Update** beside the version number. The button shows download progress, then the overlay verifies the package and restarts with your settings.
 
 > **Before sharing your screen**
 >
@@ -35,7 +36,7 @@ The ZIP language sets the marketplace listing and starter prompts. All packages 
 
 This independent project reads local Codex history and status logs in read-only mode. It makes no model calls and uploads no chats. Messages may appear only after Codex saves them. Updates to the desktop app can change the data format.
 
-## Optional integration
+## Control the overlay from chat
 
 The overlay runs on its own. To control it from Codex, run these commands in the extracted folder containing `.agents` and `plugins`. Keep that folder in place.
 
@@ -43,6 +44,14 @@ The overlay runs on its own. To control it from Codex, run these commands in the
 codex plugin marketplace add .
 codex plugin add codex-pulse@pulse-local
 ```
+
+In a new chat, select **@Codex Pulse**. The skill sends commands to the local overlay. Try any of these requests.
+
+- “Set the width to 420 and move the overlay to the top right.”
+- “Hide chat content and rotate every 10 seconds.”
+- “Check for updates without installing anything.”
+
+**Optional approval alerts.** The `PermissionRequest` hook marks a chat as waiting for approval. It cannot approve or deny requests. Codex checks both the hook definition and the installed plugin files. An update can trigger a new review even if the hook command stays the same. The overlay and chat controls work without it.
 
 For the Microsoft Store version of Codex, run `.\FollowCodex.ps1` in the plugin folder to add a per-user launch task. Run `.\FollowCodex.ps1 -Disable` before moving or removing it.
 

@@ -8,7 +8,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-CN-dark.png">
-  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 浮窗中的文件改动、断网重试、额度耗尽提醒、已完成任务和右键菜单" width="841">
+  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 示例对话、文件增减、重连和额度告警，以及右键菜单中的 GitHub 入口和当前版本" width="841">
 </picture>
 
 [浅色](docs/screenshots/zh-CN-light.png) · [深色](docs/screenshots/zh-CN-dark.png)
@@ -26,6 +26,7 @@
 - 悬停暂停轮播。单击一行，在 Codex 中打开对应对话查看详情。
 - 拖动中间移动浮窗，拖动左右边缘调整宽度。右键可设置最多显示条数、轮播间隔、不透明度、语言和主题。
 - 对话运行时，文字会循环扫光。红绿数字来自文件增删统计。断网重试时，红色连接图标会闪烁。已完成的对话只在未读时展示。
+- 右键查看「当前版本」。Windows 发布版会在启动时检查 GitHub，有新版时，版本号右侧会出现「更新」。点击后，按钮会变成下载百分比和进度环。校验通过后浮窗自动重启，保留你的设置。
 
 > **共享屏幕前**
 >
@@ -35,7 +36,7 @@
 
 这是独立开发的工具。浮窗以只读方式访问本机 Codex 历史和状态日志，不调用模型，也不上传对话。正文可能要等到 Codex 写入后才出现，桌面端更新也可能改变数据格式。
 
-## 可选联动
+## 在对话中控制浮窗
 
 浮窗可以独立运行。若要在 Codex 对话中控制浮窗，请在解压后包含 `.agents` 和 `plugins` 的目录中执行以下命令，并保留该目录。
 
@@ -43,6 +44,14 @@
 codex plugin marketplace add .
 codex plugin add codex-pulse@pulse-local
 ```
+
+在新对话中选择 **@Codex Pulse**，技能会通过本地命令控制浮窗。可以试试这些说法。
+
+- 「把浮窗宽度设为 420，移到右上角。」
+- 「隐藏对话内容，每 10 秒翻一页。」
+- 「检查有没有新版本，先不安装。」
+
+**待审批提醒是可选的。** `PermissionRequest` 钩子用于标记正在等待授权的对话，不会代你批准或拒绝请求。Codex 会同时核对钩子定义和插件文件。即使钩子命令没变，更新插件后也可能需要重新确认。跳过这一步，浮窗和对话控制仍可正常使用。
 
 使用 Microsoft Store 版 Codex 时，可在插件目录运行 `.\FollowCodex.ps1`，为当前用户添加联动启动任务。移动或删除前，先执行 `.\FollowCodex.ps1 -Disable`。
 

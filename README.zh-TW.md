@@ -8,7 +8,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-TW-dark.png">
-  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 浮窗中的檔案變更、斷線重試、額度用盡提醒、已完成工作與右鍵選單" width="841">
+  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 範例對話、檔案增刪、重新連線和額度警示，以及右鍵選單中的 GitHub 連結與目前版本" width="841">
 </picture>
 
 [淺色](docs/screenshots/zh-TW-light.png) · [深色](docs/screenshots/zh-TW-dark.png)
@@ -26,6 +26,7 @@
 - 將滑鼠停在浮窗上可暫停輪播。按一下任一列，即可在 Codex 開啟對應的對話並查看詳情。
 - 拖曳中央可移動浮窗，拖曳左右邊緣可調整寬度。按右鍵可設定顯示筆數上限、輪播間隔、不透明度、語言和佈景主題。
 - 工作進行時，亮光會從左到右掃過文字。紅綠數字表示檔案增刪行數。斷線重試時，紅色連線圖示會閃爍。已完成的對話僅在未讀時顯示。
+- 按右鍵查看「目前版本」。Windows 發行版啟動時會向 GitHub 檢查更新。有新版時，版本號右側會出現「更新」。按下後，按鈕會變成下載百分比和進度環。驗證通過後浮窗會自動重新啟動並保留設定。
 
 > **分享螢幕前**
 >
@@ -35,7 +36,7 @@
 
 本工具由社群獨立開發，僅以唯讀方式存取本機的 Codex 歷程與狀態記錄。浮窗不會呼叫模型或上傳對話。訊息可能要等 Codex 寫入後才會顯示，桌面版更新也可能變更資料格式。
 
-## 選用整合功能
+## 在對話中控制浮窗
 
 浮窗可獨立執行。若要在 Codex 對話中控制浮窗，請在解壓縮後含有 `.agents` 和 `plugins` 的資料夾執行以下指令，並保留此資料夾。
 
@@ -43,6 +44,14 @@
 codex plugin marketplace add .
 codex plugin add codex-pulse@pulse-local
 ```
+
+在新對話中選取 **@Codex Pulse**，技能會透過本機指令控制浮窗。可以試試以下說法。
+
+- 「把浮窗寬度設為 420，移到右上角。」
+- 「隱藏對話內容，每 10 秒翻一頁。」
+- 「檢查有沒有新版本，先不要安裝。」
+
+**待核准提醒是選用功能。** `PermissionRequest` 掛鉤會標記等待授權的對話，不會代你核准或拒絕要求。Codex 會同時核對掛鉤定義和外掛檔案。即使命令沒有變更，更新外掛後仍可能需要再次確認。略過這一步仍可正常使用浮窗與對話控制。
 
 若使用 Microsoft Store 版 Codex，可在外掛資料夾執行 `.\FollowCodex.ps1`，為目前使用者新增啟動排程。移動或移除前，請先執行 `.\FollowCodex.ps1 -Disable`。
 

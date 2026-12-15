@@ -4,11 +4,11 @@
 
 Codex를 백그라운드에서 실행하는 동안에도 각 대화의 진행 상황을 확인하세요. Windows에서 항상 위에 표시되는 작은 창이 연결 재시도, 작업 중단, 승인 대기 상태를 알려 줍니다.
 
-**[Windows x64용 다운로드](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ko.zip)** · [모든 릴리스](https://github.com/Janka55/codex-pulse/releases) · [사용 안내](plugins/codex-pulse/README.ko.md) · [MIT](LICENSE)
+**[Windows x64용 다운로드](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ko.zip)** · [공식 사이트](https://janka55.github.io/codex-pulse/?lang=ko) · [모든 릴리스](https://github.com/Janka55/codex-pulse/releases) · [사용 안내](plugins/codex-pulse/README.ko.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ko-dark.png">
-  <img src="docs/screenshots/ko-light.png" alt="예시 채팅, 파일 변경, 재연결과 사용량 한도 알림, 우클릭 메뉴의 GitHub 링크와 현재 버전을 보여 주는 Codex Pulse" width="841">
+  <img src="docs/screenshots/ko-light.png" alt="파일 변경, 재연결 및 사용량 한도 알림을 표시하는 Codex Pulse 화면. 우클릭 메뉴에 현재 버전이 표시되며 GitHub 아이콘 왼쪽의 지구본 아이콘으로 공식 사이트를 열 수 있습니다." width="841">
 </picture>
 
 [밝은 테마](docs/screenshots/ko-light.png) · [어두운 테마](docs/screenshots/ko-dark.png)

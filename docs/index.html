@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track Codex chats, file edits, connection retries, and approval requests with a small always-on-top Windows overlay.">
+  <meta name="theme-color" content="#080c0e">
+  <title>Codex Pulse — A live overlay for Windows</title>
+  <link rel="icon" type="image/svg+xml" href="pulse.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="locales.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="overview">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- GitHub Octicons mark-github-16
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+    -->
+    <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4.5 18 3-9H22"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8zm5 12a3 3 0 0 0 4 0"/></symbol>
+    <symbol id="hide" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5.2 12 5c6 0 10 7 10 7s-1 2-3 4m-3 2c-1 .6-2.6 1-4 1C6 19 2 12 2 12s1-3 4-5m4 3a3 3 0 0 0 4 4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M8 9v11"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="#overview"><img src="pulse.svg" width="40" height="40" alt="">Codex Pulse</a>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="tools">
+      <label class="language">
+        <svg aria-hidden="true"><use href="#globe"/></svg>
+        <select aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
+      <a href="https://github.com/Janka55/codex-pulse" aria-label="GitHub"><svg aria-hidden="true"><use href="#github"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="system"><i aria-hidden="true"></i> <span data-text="requirements">Windows 10/11 · x64</span></div>
+      <h1>Codex, <em>at a glance.</em></h1>
+      <p data-text="intro">A small Windows overlay shows what Codex is working on and when it needs your attention.</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span data-text="download">Download for Windows</span></a>
+        <a href="https://github.com/Janka55/codex-pulse"><svg aria-hidden="true"><use href="#github"/></svg><span data-text="github">View on GitHub</span></a>
+      </div>
+      <div class="stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="overlay" aria-live="polite" aria-atomic="true"></div>
+        <noscript><img src="screenshots/en-dark.png" width="640" alt="Codex Pulse on Windows"></noscript>
+      </div>
+      <div class="switch modes" role="group" aria-label="Interactive preview">
+        <button aria-pressed="true"><svg aria-hidden="true"><use href="#pulse"/></svg><span>Activity</span></button>
+        <button aria-pressed="false"><svg aria-hidden="true"><use href="#bell"/></svg><span>Alerts</span></button>
+        <button aria-pressed="false"><svg aria-hidden="true"><use href="#hide"/></svg><span>Privacy</span></button>
+      </div>
+    </section>
+    <section class="wrap split" id="features">
+      <div>
+        <h2 data-text="featuresTitle">Keep working while Codex runs.</h2>
+        <div class="benefits"></div>
+      </div>
+      <figure>
+        <a href="screenshots/en-dark.png" target="_blank" rel="noopener">
+          <img width="841" height="595" loading="lazy" alt="Codex Pulse and its right-click menu" src="screenshots/en-dark.png">
+        </a>
+        <figcaption>
+          <span data-text="gallery">See the Windows app</span>
+          <div class="switch themes" role="group" aria-label="See the Windows app">
+            <button data-text="dark" aria-pressed="true">Dark</button>
+            <button data-text="light" aria-pressed="false">Light</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="wrap split" id="install">
+      <div>
+        <h2 data-text="installTitle">Get started</h2>
+        <ol></ol>
+        <code>plugins/codex-pulse/CodexPulse.exe</code>
+      </div>
+      <div class="cli">
+        <h3 data-text="command">Optional chat controls</h3>
+        <p data-text="commandHint"></p>
+        <pre>codex plugin marketplace add .
+codex plugin add codex-pulse@pulse-local</pre>
+        <button data-text="copy">Copy commands</button>
+        <a class="guide" href="https://github.com/Janka55/codex-pulse/blob/main/plugins/codex-pulse/README.md"><span data-text="guide">Read the guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section class="wrap split" id="faq">
+      <h2 data-text="faqTitle">Common questions</h2>
+      <div></div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#overview" class="brand"><img src="pulse.svg" width="30" height="30" alt="">Codex Pulse</a>
+    <span data-text="footer">Independent open-source project. Not affiliated with OpenAI.</span>
+    <a href="https://github.com/Janka55/codex-pulse/releases" data-text="release">Release notes</a>
+    <a href="https://github.com/Janka55/codex-pulse/blob/main/LICENSE">MIT</a>
+    <a href="#overview" data-text="top">Back to top</a>
+  </footer>
+</body>
+</html>

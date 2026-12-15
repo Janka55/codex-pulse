@@ -5,6 +5,8 @@ namespace CodexFloat
         static void AddInterface()
         {
             Add("Related links", "相关链接", "相關連結", "関連リンク", "관련 링크", "Полезные ссылки");
+            Add("Codex Pulse website", "Codex Pulse 官网", "Codex Pulse 官網", "Codex Pulse 公式サイト", "Codex Pulse 공식 사이트", "Сайт Codex Pulse");
+            Add("Could not open the website.", "无法打开官网。", "無法開啟官網。", "公式サイトを開けませんでした。", "공식 사이트를 열 수 없습니다.", "Не удалось открыть сайт.");
             Add("Current version: v{0}", "当前版本：v{0}", "目前版本：v{0}", "現在のバージョン：v{0}", "현재 버전: v{0}", "Текущая версия: v{0}");
             Add("Update", "更新", "更新", "更新", "업데이트", "Обновить");
             Add("Retry", "重试", "重試", "再試行", "다시 시도", "Повторить");

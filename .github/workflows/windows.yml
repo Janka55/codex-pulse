@@ -2,9 +2,19 @@ name: Windows build and release
 on:
   push:
     branches: [main]
+    # Preserve vX.Y.Z for installed clients. Tag pushes do not use path filters.
     tags: ['v*']
+    paths: &windows-inputs
+      - 'plugins/codex-pulse/**'
+      - '.agents/**'
+      - 'tools/**'
+      - 'docs/screenshots/**'
+      - 'README*.md'
+      - 'LICENSE'
+      - '.github/workflows/windows.yml'
   pull_request:
     branches: [main]
+    paths: *windows-inputs
 
 permissions:
   contents: read

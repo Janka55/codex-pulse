@@ -1,6 +1,6 @@
 {
   "name": "codex-pulse",
-  "version": "1.9.1",
+  "version": "2.0.0",
   "description": "Control Codex Pulse on Windows. Show, hide, move or resize the overlay, adjust settings, navigate chats, check for updates or install a release.",
   "skills": "./skills/",
   "interface": {

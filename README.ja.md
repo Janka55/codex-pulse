@@ -4,11 +4,11 @@
 
 Codex をバックグラウンドで動かしたまま、各チャットの進捗を確認できます。Windows の最前面に小さなウィンドウを表示し、接続の再試行、作業の停止、承認待ちを知らせます。
 
-**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ja.zip)** · [リリース一覧](https://github.com/Janka55/codex-pulse/releases) · [使い方](plugins/codex-pulse/README.ja.md) · [MIT](LICENSE)
+**[Windows x64 版をダウンロード](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ja.zip)** · [公式サイト](https://janka55.github.io/codex-pulse/?lang=ja) · [リリース一覧](https://github.com/Janka55/codex-pulse/releases) · [使い方](plugins/codex-pulse/README.ja.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ja-dark.png">
-  <img src="docs/screenshots/ja-light.png" alt="Codex Pulse の会話例、ファイルの変更、再接続と利用上限の通知、右クリックメニューの GitHub リンクと現在のバージョン" width="841">
+  <img src="docs/screenshots/ja-light.png" alt="ファイルの変更、再接続、利用上限の通知を表示する Codex Pulse。右クリックメニューには現在のバージョンが表示され、GitHub アイコンの左に公式サイトを開く地球のアイコンがあります。" width="841">
 </picture>
 
 [ライト](docs/screenshots/ja-light.png) · [ダーク](docs/screenshots/ja-dark.png)

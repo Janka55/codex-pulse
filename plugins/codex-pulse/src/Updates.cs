@@ -19,6 +19,7 @@ namespace CodexFloat
     internal sealed class Release
     {
         internal const string Home="https://github.com/Janka55/codex-pulse";
+        internal const string Website="https://janka55.github.io/codex-pulse/";
         const string Latest="https://api.github.com/repos/Janka55/codex-pulse/releases/latest";
         internal string Tag, Digest, Url;
         internal long Size;
@@ -218,23 +219,33 @@ namespace CodexFloat
             var row=Columns(0,-1);
             Put(row,0,Text(Loc.T("Related links"),13,Ink));
             var icons=new StackPanel{Orientation=Orientation.Horizontal};
+            Action<string,string,UIElement,Action> add=(name,label,image,open)=>{
+                var link=new Button{Name=name,Content=image,ToolTip=label,Width=30,Height=30,
+                    Cursor=System.Windows.Input.Cursors.Hand,Background=Brushes.Transparent,
+                    Template=(ControlTemplate)MenuTemplates["Step"]};
+                AutomationProperties.SetName(link,label);
+                link.Click+=delegate {invoke(open);};
+                icons.Children.Add(link);
+            };
+            var globe=Symbol("M8,1 A7,7 0 1 1 8,15 A7,7 0 1 1 8,1 Z M1,8 H15 M8,1 C4,4 4,12 8,15 C12,12 12,4 8,1 Z",Ink,1.3);
+            globe.Width=globe.Height=16;
+            add("Website",Loc.T("Codex Pulse website"),globe,()=>OpenLink(Release.Website,"Could not open the website."));
             // GitHub Octicons mark-github-16, see assets/Octicons-LICENSE.txt.
             var icon=new System.Windows.Shapes.Path {
                 Data=Geometry.Parse("M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"),Width=16,Height=16,Stretch=Stretch.Uniform,Fill=B(Ink)
             };
-            var link=new Button{Name="GitHub",Content=icon,ToolTip="GitHub",Width=30,Height=30,
-                Cursor=System.Windows.Input.Cursors.Hand,Background=Brushes.Transparent,
-                Template=(ControlTemplate)MenuTemplates["Step"]};
-            AutomationProperties.SetName(link,"GitHub");
-            link.Click+=delegate {invoke(delegate {OpenProject();});};
-            icons.Children.Add(link);
+            add("GitHub","GitHub",icon,()=>OpenProject());
             Put(row,1,icons);
             return new Border{Child=row,Padding=new Thickness(11,1,4,1)};
         }
         bool OpenProject()
         {
-            try {Process.Start(new ProcessStartInfo(Release.Home){UseShellExecute=true});return true;}
-            catch(Exception){NotifyFailure("Could not open GitHub.");return false;}
+            return OpenLink(Release.Home,"Could not open GitHub.");
+        }
+        bool OpenLink(string url,string failure)
+        {
+            try {Process.Start(new ProcessStartInfo(url){UseShellExecute=true});return true;}
+            catch(Exception){NotifyFailure(failure);return false;}
         }
         void NotifyFailure(string key)
         {

@@ -4,11 +4,11 @@
 
 Keep an eye on Codex without switching windows. This small, always-on-top overlay for Windows shows the latest activity from each chat and flags connection retries, blocked tasks, and requests for approval.
 
-**[Download for Windows x64](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64.zip)** · [All releases](https://github.com/Janka55/codex-pulse/releases) · [User guide](plugins/codex-pulse/README.md) · [MIT](LICENSE)
+**[Download for Windows x64](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64.zip)** · [Website](https://janka55.github.io/codex-pulse/) · [All releases](https://github.com/Janka55/codex-pulse/releases) · [User guide](plugins/codex-pulse/README.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/en-dark.png">
-  <img src="docs/screenshots/en-light.png" alt="Codex Pulse with sample chats, file edits, retry and quota alerts, and the GitHub link and current version in the context menu" width="841">
+  <img src="docs/screenshots/en-light.png" alt="Codex Pulse showing file edits, retry and quota alerts, and the current version. In the context menu, the globe to the left of GitHub opens the project website." width="841">
 </picture>
 
 [Light](docs/screenshots/en-light.png) · [Dark](docs/screenshots/en-dark.png)

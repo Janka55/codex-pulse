@@ -4,11 +4,11 @@
 
 Следите за работой Codex, пока его окно свёрнуто. Небольшая панель поверх других окон Windows показывает последние события в чатах и сообщает о повторных подключениях, блокировках и запросах на подтверждение.
 
-**[Скачать для Windows x64](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ru.zip)** · [Все выпуски](https://github.com/Janka55/codex-pulse/releases) · [Руководство](plugins/codex-pulse/README.ru.md) · [MIT](LICENSE)
+**[Скачать для Windows x64](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-ru.zip)** · [Сайт проекта](https://janka55.github.io/codex-pulse/?lang=ru) · [Все выпуски](https://github.com/Janka55/codex-pulse/releases) · [Руководство](plugins/codex-pulse/README.ru.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/ru-dark.png">
-  <img src="docs/screenshots/ru-light.png" alt="Примеры чатов, правки файлов, уведомления о повторном подключении и лимите, ссылка на GitHub и текущая версия в меню Codex Pulse" width="841">
+  <img src="docs/screenshots/ru-light.png" alt="Панель Codex Pulse с правками файлов и уведомлениями о повторном подключении и лимите. В меню видна текущая версия. Значок глобуса слева от GitHub открывает сайт проекта." width="841">
 </picture>
 
 [Светлая тема](docs/screenshots/ru-light.png) · [Тёмная тема](docs/screenshots/ru-dark.png)

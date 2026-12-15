@@ -4,11 +4,11 @@
 
 將 Codex 切到背景後，仍能隨時查看工作進度。這個 Windows 置頂浮窗會顯示每段對話的最新動態，並在斷線重試、工作受阻或等待核准時提醒你。
 
-**[下載 Windows x64 版](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-zh-TW.zip)** · [所有版本](https://github.com/Janka55/codex-pulse/releases) · [使用手冊](plugins/codex-pulse/README.zh-TW.md) · [MIT](LICENSE)
+**[下載 Windows x64 版](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-zh-TW.zip)** · [官網](https://janka55.github.io/codex-pulse/?lang=zh-TW) · [所有版本](https://github.com/Janka55/codex-pulse/releases) · [使用手冊](plugins/codex-pulse/README.zh-TW.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-TW-dark.png">
-  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 範例對話、檔案增刪、重新連線和額度警示，以及右鍵選單中的 GitHub 連結與目前版本" width="841">
+  <img src="docs/screenshots/zh-TW-light.png" alt="Codex Pulse 浮窗顯示檔案增刪、重新連線和額度提醒。右鍵選單顯示目前版本，GitHub 圖示左側的地球圖示可開啟官網。" width="841">
 </picture>
 
 [淺色](docs/screenshots/zh-TW-light.png) · [深色](docs/screenshots/zh-TW-dark.png)

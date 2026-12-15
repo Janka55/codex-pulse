@@ -4,11 +4,11 @@
 
 把 Codex 放到后台，也能看到任务在做什么。这个 Windows 置顶浮窗逐条展示对话的最新动态，遇到断网重试、阻塞或等待审批时会提醒你。
 
-**[下载 Windows x64 版](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-zh-CN.zip)** · [所有版本](https://github.com/Janka55/codex-pulse/releases) · [使用手册](plugins/codex-pulse/README.zh-CN.md) · [MIT](LICENSE)
+**[下载 Windows x64 版](https://github.com/Janka55/codex-pulse/releases/latest/download/CodexPulse-Windows-x64-zh-CN.zip)** · [官网](https://janka55.github.io/codex-pulse/?lang=zh-CN) · [所有版本](https://github.com/Janka55/codex-pulse/releases) · [使用手册](plugins/codex-pulse/README.zh-CN.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/zh-CN-dark.png">
-  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 示例对话、文件增减、重连和额度告警，以及右键菜单中的 GitHub 入口和当前版本" width="841">
+  <img src="docs/screenshots/zh-CN-light.png" alt="Codex Pulse 浮窗显示文件增减、重连和额度提醒。右键菜单显示当前版本，GitHub 图标左侧的地球图标可打开官网。" width="841">
 </picture>
 
 [浅色](docs/screenshots/zh-CN-light.png) · [深色](docs/screenshots/zh-CN-dark.png)

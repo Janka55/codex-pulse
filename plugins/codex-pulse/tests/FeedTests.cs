@@ -83,16 +83,16 @@ internal static class FeedTests
              Directory.GetFiles(local).All(f=>new FileInfo(f).Length==0),"zero-byte stamps");
         Test(Approval.Stamp(local,Id(30),Turn(31))==0,"stamp limited to one turn");
 
-        var feed=new Feed(fixture,local,Id(1));
+        var feed=new Feed(fixture,local);
         var rows=feed.Read();
         var byId=rows.ToDictionary(e=>e.Id);
         Func<int,Entry> row = n => byId.ContainsKey(Id(n)) ? byId[Id(n)] : new Entry();
         Action<int,Kind> state = (n,k) => Test(byId.ContainsKey(Id(n)) && row(n).State==k,"fixture "+n+" expected "+k);
-        foreach(int n in new[]{4,13,14,15,16,17,18,19,20,21,22,24,25})
+        foreach(int n in new[]{4,13,14,15,16,17,18,21,22,24,25})
             Test(!byId.ContainsKey(Id(n)),"omit fixture "+n);
-        Test(rows.Count==50,"only expected entries");
+        Test(rows.Count==53,"only expected entries");
         Test(rows.All(e=>e.ElapsedMs==0),"legacy data never estimates duration");
-        foreach(int n in new[]{1,2,8,26,29,31,32,36,38,39,40,42,43}) state(n,Kind.Active);
+        foreach(int n in new[]{1,2,8,19,20,26,29,31,32,36,38,39,40,42,43,64}) state(n,Kind.Active);
         foreach(int n in new[]{3,12,37}) state(n,Kind.Unread);
         foreach(int n in new[]{5,23}) state(n,Kind.Failed);
         foreach(int n in new[]{6,33}) state(n,Kind.Blocked);
@@ -101,7 +101,7 @@ internal static class FeedTests
         state(9,Kind.Stopped); state(11,Kind.Quiet);
         Test(rows.Select(x=>x.State).Distinct().SequenceEqual(new[]{Kind.Retry,Kind.Quota,Kind.Approval,Kind.Waiting,Kind.Blocked,
              Kind.Failed,Kind.Quiet,Kind.Active,Kind.Unread,Kind.Stopped}),"priority order");
-        Test(rows.Where(e=>e.State==Kind.Active).First().Id==Id(2),"newer active first");
+        Test(rows.Where(e=>e.State==Kind.Active).First().Id==Id(20),"newer active first across local accounts");
         Func<int,string,bool> includes=(n,text)=>(row(n).Detail??"").Contains(text);
         Test(row(1).Detail=="pytest -q","command leads after hidden output");
         Test(row(1).Title=="**测试** 登录" && row(2).Title=="标题" && row(29).Title=="预览","title fallbacks");
@@ -150,14 +150,20 @@ internal static class FeedTests
         Test(rows.All(e=>!visible(e).Contains("internal-")),"no private outputs, reasoning, summaries or unknown fields");
         Test(rows.All(e=>!String.IsNullOrWhiteSpace(e.Detail) && Preview.SingleLine(visible(e)).IndexOfAny(new[]{'\r','\n'})<0),"single line");
         Test(rows.All(e=>e.Key==e.Id+"/"+e.Turn && !String.IsNullOrEmpty(e.Label)),"entry identity and labels");
-        Test(File.ReadAllText(Path.Combine(local,"scope")).Length==44,"hashed account scope");
-        Test(new Feed(fixture,local,null).Read().Select(e=>e.Id).SequenceEqual(rows.Select(e=>e.Id)),"preserve selected account on restart");
-        var other=new Feed(fixture,Path.Combine(root,"other"),Id(20)).Read();
-        Test(other.Count==1 && other.Single().Id==Id(20),"different account isolation");
+        string legacy=Path.Combine(local,"scope");
+        Test(!File.Exists(legacy),"fresh feed does not pin an account");
+        File.WriteAllText(legacy,Convert.ToBase64String(new byte[32]));
+        Test(new Feed(fixture,local).Read().Select(e=>e.Id).SequenceEqual(rows.Select(e=>e.Id)),
+            "restart ignores a legacy account scope");
+        Test(!byId.ContainsKey(Id(65)),"other Codex data directories are not scanned");
 
         foreach(string path in Directory.GetFiles(Path.Combine(root,"next"),"*.sqlite"))
             File.Copy(path,Path.Combine(fixture,Path.GetFileName(path)),true);
         byId=feed.Read().ToDictionary(e=>e.Id);
+        Test(row(65).Detail=="新对话进展" && row(65).State==Kind.Active && byId.ContainsKey(Id(1)),
+            "new local account appears without restarting or losing earlier chats");
+        Test(byId.ContainsKey(Id(67)) && row(67).State==Kind.Unread &&
+            new[]{66,68,69}.All(i=>!byId.ContainsKey(Id(i))),"read, agent and archive rules still apply across accounts");
         Test(row(61).State==Kind.Active && row(61).Detail=="继续处理" && !row(61).Alert,"new activity clears quota");
         Test(row(57).Detail=="修订后","same ordinal, timestamp and type, new text");
         Test(!row(56).Replying && row(56).Detail=="正文第一行\n正文第二行","persisted message replaces phase");
@@ -171,7 +177,7 @@ internal static class FeedTests
         Test(new[]{51,54,55}.All(i=>row(i).State==Kind.Active && row(i).Recovered && !row(i).Disconnected && includes(i,"连接后继续")),"actual progress clears retry");
         Test(byId.Values.All(e=>!visible(e).Contains("internal-")),"no private data after refresh");
         Test(!byId.ContainsKey(Id(30)),"completed turn overrides stamp");
-        var durations=new Feed(fixture,local,Id(1)).Read().ToDictionary(e=>e.Id);
+        var durations=new Feed(fixture,local).Read().ToDictionary(e=>e.Id);
         Test(durations[Id(4)].ElapsedMs==138000,"use recorded turn duration, not timestamp difference");
         Test(durations[Id(12)].ElapsedMs==0&&durations[Id(37)].ElapsedMs==0,"negative and null durations omitted");
         Test(durations.Values.Where(e=>e.State!=Kind.Unread).All(e=>e.ElapsedMs==0),"no duration for other states");
@@ -179,11 +185,39 @@ internal static class FeedTests
         Test(!File.Exists(Approval.FileFor(local,Id(32),Turn(32))),"expired stamp cleanup");
     }
 
+    // State and history may be committed separately. A new local account must
+    // appear when the second database catches up, without a forced refresh.
+    static void NewChatChecks(string root)
+    {
+        string dir=Path.Combine(root,"new-chat"), local=Path.Combine(root,"new-chat-local");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(local);
+        foreach(string path in Directory.GetFiles(Path.Combine(root,"fixture 测试"),"*.sqlite"))
+            File.Copy(path,Path.Combine(dir,Path.GetFileName(path)));
+        File.WriteAllText(Path.Combine(local,"scope"),Convert.ToBase64String(new byte[32]));
+        using(var changes=new Changes(new Feed(dir,local),dir,local)) {
+            var list=changes.Read(new List<Entry>(),true,true);
+            Test(list.Any(e=>e.Id==Id(1)) && list.All(e=>e.Id!=Id(65)),"existing local chats before new account");
+            foreach(string file in new[]{"state_5.sqlite","thread_history_1.sqlite"}) {
+                var target=Path.Combine(dir,file);
+                File.Copy(Path.Combine(root,"next",file),target,true);
+                File.SetLastWriteTimeUtc(target,DateTime.UtcNow.AddSeconds(2));
+                Test(System.Threading.SpinWait.SpinUntil(delegate {
+                    if(changes.Due(Clock.Now,true)) list=changes.Read(list,true,false)??list;
+                    return file=="state_5.sqlite"
+                        ? list.All(e=>e.Id!=Id(3))
+                        : list.Any(e=>e.Id==Id(65) && e.State==Kind.Active && e.Detail=="新对话进展");
+                },2500),"live discovery after "+file);
+                if(file=="state_5.sqlite") Test(list.All(e=>e.Id!=Id(65)),"no phantom row before first turn");
+            }
+        }
+    }
+
     static void ChangeChecks(string root)
     {
         string dir=Path.Combine(root,"next"), local=Path.Combine(root,"observer");
         Directory.CreateDirectory(local);
-        var feed=new Feed(dir,local,Id(1));
+        var feed=new Feed(dir,local);
         using(var changes=new Changes(feed,dir,local)) {
             var list=changes.Read(new List<Entry>(),true,true);
             Test(list.Count>0 && changes.Read(list,true,false)==null,"unchanged data skips full scan");
@@ -202,7 +236,7 @@ internal static class FeedTests
     }
 
     // Optional live probe reads just the active thread in memory. It never instantiates
-    // Feed, writes a profile scope, logs an ID or stores any conversation data.
+    // Feed, logs an ID or stores any conversation data.
     static void Probe()
     {
         string anchor=Environment.GetEnvironmentVariable("CODEX_SESSION_ID");
@@ -235,6 +269,7 @@ internal static class FeedTests
     {
         Loc.Set("zh-CN"); // This fixture also checks that user text survives unchanged.
         PagerTests();
+        NewChatChecks(args[0]);
         FeedChecks(args[0]);
         ChangeChecks(args[0]);
         if(args[1]=="live") Probe();

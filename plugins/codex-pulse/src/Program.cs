@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Codex Pulse")]
 [assembly: AssemblyDescription("Codex Pulse for Windows")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
 
 namespace CodexFloat
 {
@@ -159,7 +159,7 @@ namespace CodexFloat
                     Theme.Root=root;
                     Theme.SetAppearance(o.Appearance);
                     Loc.Apply(o.Language,Theme.Locale);
-                    var feed = new Feed(root,Options.Dir,Environment.GetEnvironmentVariable("CODEX_THREAD_ID"));
+                    var feed = new Feed(root,Options.Dir);
                     var win=new Overlay(o,feed){FollowPid=host==null?0:host.Id, Handoff=handoff};
                     app.MainWindow=win;
                     if(host!=null) {

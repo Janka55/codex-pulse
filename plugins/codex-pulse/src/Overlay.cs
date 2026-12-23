@@ -394,7 +394,7 @@ namespace CodexFloat
         bool RestoreDefaults()
         {
             // A fresh Options instance is the single source of startup defaults.
-            // Keep the active account, conversation history and permission events intact.
+            // Keep conversation history and permission events intact.
             var defaults=new Options();
             if(!defaults.Save()) return false;
             options=defaults;

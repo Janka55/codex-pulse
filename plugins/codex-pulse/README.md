@@ -45,7 +45,9 @@ Running chats use relative time. Other rows show local time in HH:mm. Completed 
 
 The overlay reads local Codex data and never calls a model or uploads chats. Commands, paths and output may contain secrets. Hide chat content leaves titles visible. Minimize the overlay before sharing a screen if titles are sensitive.
 
-The optional PermissionRequest hook stores a timestamp marker for the current turn. It cannot approve or reject a request. Review the hook in Codex before enabling it. When switching accounts, quit the overlay and reopen it from a chat in the target account.
+The optional PermissionRequest hook stores a timestamp marker for the current turn. It cannot approve or reject a request. Review the hook in Codex before enabling it.
+
+Chats from different accounts and workspaces can appear together if they share the same local Codex data directory (`CODEX_HOME`). Switching accounts requires no restart.
 
 ## Command line and removal
 

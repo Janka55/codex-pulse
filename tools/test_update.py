@@ -18,7 +18,7 @@ class TestHost {
         string dir=Environment.GetEnvironmentVariable("CODEX_HOME");
         if(nonce!=null){
             File.AppendAllText(Path.Combine(dir,"started"),"VERSION "+Environment.GetEnvironmentVariable("CODEX_PULSE_ROLLBACK")+"\n");
-            if("VERSION".Equals("2.0.0") && Environment.GetEnvironmentVariable("FAIL_NEW")=="yes")return 1;
+            if("VERSION".Equals("2.0.1") && Environment.GetEnvironmentVariable("FAIL_NEW")=="yes")return 1;
             using(var ready=EventWaitHandle.OpenExisting(prefix+nonce+"Ready"))ready.Set();
             Thread.Sleep(1000);return 0;
         }
@@ -56,7 +56,7 @@ def run(root,case):
         subprocess.run([str(cli),'plugin',*args],cwd=root,env=env,check=True,timeout=25,stdout=subprocess.DEVNULL)
     source=root/'Portable package 测试'
     archive=tmp/('CodexPulse-'+nonce+'.zip')
-    for ver in ('1.9.1','2.0.0'):
+    for ver in ('2.0.0','2.0.1'):
         cs=root/'host.cs'
         cs.write_text(HOST.replace('VERSION',ver).replace('TOKEN',token))
         exe=root/'CodexPulse.exe'
@@ -76,7 +76,7 @@ def run(root,case):
             blobs[PLUGIN+name]=json.dumps(obj).encode()
         blobs.pop(PLUGIN+'release.json')
         blobs[PLUGIN+'release.json']=json.dumps(dict(language='zh-CN',version=ver,files={key:sha(b) for key,b in blobs.items()})).encode()
-        if ver=='1.9.1':
+        if ver=='2.0.0':
             for key,b in blobs.items():
                 p=source/key;p.parent.mkdir(exist_ok=True,parents=True);p.write_bytes(b)
         else:
@@ -89,7 +89,7 @@ def run(root,case):
     if cached:
         codex('marketplace','add',str(source))
         codex('add','codex-pulse@pulse-local')
-        folder=cache/'1.9.1'
+        folder=cache/'2.0.0'
         assert folder.is_dir()
         (home/'task').write_text(str(folder/'CodexPulse.exe'),encoding='utf-8')
     if case=='custom': (source/'mine.txt').write_text('keep')
@@ -106,11 +106,11 @@ def run(root,case):
         for i in range(100):
             if (home/'waiting').exists():break
             time.sleep(.05)
-        result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(folder/'Update.ps1'),str(owner.pid),'0',nonce,'v2.0.0',digest],cwd=tmp,env=env,timeout=70,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(folder/'Update.ps1'),str(owner.pid),'0',nonce,'v2.0.1',digest],cwd=tmp,env=env,timeout=70,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         messages=result.stdout.decode('utf-8','replace')
         if case in ('portable','plugin'):assert result.returncode==0,messages
         else:assert result.returncode!=0,'Unexpected success'
-        expected='2.0.0' if case in ('portable','plugin') else '1.9.1'
+        expected='2.0.1' if case in ('portable','plugin') else '2.0.0'
         assert json.loads((source/PLUGIN/'plugin.json').read_text())['version']==expected,messages
         if case in ('hash','custom','traversal'):
             assert owner.poll() is None and not (home/'started').exists(),messages
@@ -118,7 +118,7 @@ def run(root,case):
             assert not (root/'escape').exists()
         else:
             assert owner.poll()==0 and (home/'started').exists(),messages
-            assert (home/'started').read_text().splitlines()[-1].strip()==('1.9.1 1' if expected=='1.9.1' else '2.0.0'),messages
+            assert (home/'started').read_text().splitlines()[-1].strip()==('2.0.0 1' if expected=='2.0.0' else '2.0.1'),messages
         if cached:
             assert (home/'task').read_text(encoding='utf8')==str(cache/expected/'CodexPulse.exe'),messages
             assert (cache/expected/'CodexPulse.exe').exists(),messages

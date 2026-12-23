@@ -1,9 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 
 namespace CodexFloat
@@ -118,11 +116,10 @@ namespace CodexFloat
 
     internal sealed partial class Feed
     {
-        readonly string root,local,anchor;
-        string account;
-        public Feed(string root,string local,string anchor)
+        readonly string root,local;
+        public Feed(string root,string local)
         {
-            this.root=root; this.local=local; this.anchor=anchor;
+            this.root=root; this.local=local;
         }
         internal string Locate(string stem)
         {
@@ -132,33 +129,11 @@ namespace CodexFloat
             if(path==null) throw new FileNotFoundException(stem);
             return path;
         }
-        static string Scope(string acct,string user)
-        {
-            using(var hash=SHA256.Create())
-                return Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(acct+"\n"+user)));
-        }
+        // A Codex home can contain active chats created under multiple identities.
+        // Scope discovery to that directory and apply the same visibility rules to all.
         const string Filter = @"archived=0 AND (thread_source IS NULL OR thread_source='user')
             AND coalesce(source,'') NOT LIKE '%subagent%' AND agent_nickname IS NULL
             AND (agent_path IS NULL OR agent_path='/root')";
-        void InitAccount(ReadDb db)
-        {
-            if(account!=null) return;
-            string file=Path.Combine(local,"scope");
-            string[] identity=null;
-            if(!String.IsNullOrEmpty(anchor))
-                identity=db.Query("SELECT creator_account_id,creator_user_id FROM threads WHERE id=?",anchor).FirstOrDefault();
-            if(identity==null && File.Exists(file)) {
-                account=File.ReadAllText(file).Trim();
-                return;
-            }
-            if(identity==null)
-                identity=db.Query("SELECT creator_account_id,creator_user_id FROM threads WHERE "+Filter+" ORDER BY updated_at_ms DESC LIMIT 1").FirstOrDefault();
-            if(identity==null) return;
-            account=Scope(identity[0],identity[1]);
-            Directory.CreateDirectory(local);
-            File.WriteAllText(file,account);
-        }
-
         // Read the event header separately. No reasoning payload, raw tool result or
         // command output is needed to show that a task is moving.
         const string Recent=" FROM thread_items WHERE thread_id=? AND turn_id=? ";
@@ -301,15 +276,14 @@ namespace CodexFloat
             var list=new List<Entry>();
             using(var meta=new ReadDb(Locate("state")))
             using(var hist=new ReadDb(Locate("thread_history"))) {
-                InitAccount(meta);Prepare(hist);
+                Prepare(hist);
                 var threads=meta.Query(@"SELECT t.id,substr(coalesce(nullif(t.name,''),nullif(t.title,''),t.preview),1,512),
-                      t.updated_at_ms,r.first_unread_turn,t.creator_account_id,t.creator_user_id,
+                      t.updated_at_ms,r.first_unread_turn,
                       coalesce(nullif(t.name,''),nullif(t.title,'')) IS NULL
                     FROM threads t LEFT JOIN thread_read_receipts r ON r.thread_id=t.id
                     WHERE "+Filter+@" AND (t.updated_at_ms>=CAST(? AS INTEGER) OR r.first_unread_turn IS NOT NULL)
                     ORDER BY t.updated_at_ms DESC",(Clock.Now-Clock.Day).ToString());
                 foreach(var t in threads) {
-                    if(account!=Scope(t[4],t[5])) continue;
                     var turn=hist.Query(latestTurn,t[0]).FirstOrDefault();
                     if(turn==null) continue;
                     long started=Clock.Stamp(turn[2]), end=Clock.Stamp(turn[3]);
@@ -327,7 +301,7 @@ namespace CodexFloat
                         case "completed": if(!unread) continue; kind=Kind.Unread; break;
                         default: continue;
                     }
-                    var e=new Entry{Id=t[0],Turn=turn[0],Title=Preview.SingleLine(t[1]),TitleFromPreview=t[6]=="1",State=kind,Started=started,
+                    var e=new Entry{Id=t[0],Turn=turn[0],Title=Preview.SingleLine(t[1]),TitleFromPreview=t[4]=="1",State=kind,Started=started,
                         Updated=live?Math.Max(started,Clock.Stamp(t[2])):end>0?end:Clock.Stamp(t[2])};
                     if(kind==Kind.Unread) long.TryParse(turn[5],out e.DurationMs);
                     if(String.IsNullOrWhiteSpace(e.Title)) e.Title=Loc.T("Untitled chat");

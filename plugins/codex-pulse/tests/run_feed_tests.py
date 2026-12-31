@@ -17,7 +17,7 @@ def identity(n, turn=False):
     return str(uuid.UUID(int=(1000 if turn else 0) + n))
 
 
-def fixture(folder, updated):
+def fixture(folder, updated, *, segmented=False):
     folder.mkdir()
     now = int(time.time() * 1000)
     meta = sqlite3.connect(folder / "state_5.sqlite")
@@ -250,6 +250,32 @@ def fixture(folder, updated):
     item(62, "agentMessage", text="You've hit your usage limit")
     thread(63)
     item(63, "mcpToolCall", tool="demo", status="failed", error={"code":"insufficient_quota"})
+    if segmented:
+        # A long chat has one state row. Later turns and items can use the
+        # second UUID from its rollout filename, while logs keep the first.
+        meta.execute("ALTER TABLE threads ADD COLUMN rollout_path TEXT")
+
+        def rollout(n, segment, suffix=".jsonl", owner=None):
+            filename = f"rollout-2026-12-30T10-57-09-{identity(owner or n)}_{identity(segment)}{suffix}"
+            meta.execute("UPDATE threads SET rollout_path=? WHERE id=?", ("sessions/" + filename, identity(n)))
+
+        for n in (1, 7, 30, 37, 44, 51, 60):
+            segment = 5000 + n
+            rollout(n, segment, ".jsonl.zst" if n == 37 else ".jsonl")
+            hist.execute("UPDATE thread_turns SET thread_id=?,rollout_ordinal=35457 WHERE thread_id=?",
+                         (identity(segment), identity(n)))
+            hist.execute("UPDATE thread_items SET thread_id=? WHERE thread_id=?", (identity(segment), identity(n)))
+            if n != 37:
+                hist.execute("INSERT INTO thread_turns VALUES (?,?,?,?,?,?,?)",
+                             (identity(n), identity(8000 + n, True), 26030, "completed",
+                              now // 1000 - 3600, now // 1000 - 3500, None))
+        rollout(2, 5002)  # Rotation announced before any history is available.
+        rollout(8, 5001, owner=1)  # The filename belongs to another chat.
+        rollout(4, 14)  # Never borrow a real archived thread's history.
+        rollout(36, 5036)
+        hist.execute("INSERT INTO thread_turns VALUES (?,?,?,?,?,?,?)",
+                     (identity(5036), identity(8036, True), 99999, "completed",
+                      now // 1000 - 7200, now // 1000 - 7100, None))
     logs.commit()
     logs.close()
     if updated:
@@ -283,6 +309,7 @@ def main():
                         *[str(src / name) for name in sources]], check=True)
         fixture(root / "fixture 测试", False)
         fixture(root / "next", True)
+        fixture(root / "segments", False, segmented=True)
         return subprocess.run([str(exe), str(root), "live" if args.live else "fixtures"], timeout=30).returncode
 
 

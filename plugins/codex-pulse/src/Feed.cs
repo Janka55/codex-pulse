@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 namespace CodexFloat
@@ -10,7 +11,7 @@ namespace CodexFloat
 
     internal sealed class Entry
     {
-        public string Id, Turn, Title, Detail, Token, ActionStatus;
+        public string Id, HistoryId, Turn, Title, Detail, Token, ActionStatus;
         public bool Thinking, Replying, TitleFromPreview, Recovered, ConnectionFailure;
         public EditStats Edit;
         public long Progress,RetrySince;
@@ -138,14 +139,16 @@ namespace CodexFloat
         // command output is needed to show that a task is moving.
         const string Recent=" FROM thread_items WHERE thread_id=? AND turn_id=? ";
         const string TimeColumn="coalesce(completed_at_ms,started_at_ms,created_at_ms)";
-        string payload, order, latestTurn, revision;
-        void Prepare(ReadDb db)
+        string payload, order, latestTurn, revision, rolloutPath;
+        void Prepare(ReadDb meta,ReadDb db)
         {
             if(payload!=null) return;
+            rolloutPath=meta.Query("PRAGMA table_info(threads)").Any(x=>x[1]=="rollout_path")
+                ? "substr(t.rollout_path,-128)" : "NULL";
             bool hasDuration=db.Query("PRAGMA table_info(thread_turns)").Any(x=>x[1]=="duration_ms");
             latestTurn="SELECT turn_id,status,started_at,completed_at,error_json,"+
                 (hasDuration?"duration_ms":"NULL")+
-                " FROM thread_turns WHERE thread_id=? ORDER BY rollout_ordinal DESC LIMIT 1";
+                ",thread_id,rollout_ordinal FROM thread_turns WHERE thread_id=? ORDER BY rollout_ordinal DESC LIMIT 1";
             bool updated=db.Query("PRAGMA table_info(thread_items)").Any(x=>x[1]=="updated_at_ordinal");
             revision=updated?",updated_at_ordinal":"";
             order=updated
@@ -168,6 +171,32 @@ namespace CodexFloat
                 WHEN item_type IN ('contextCompaction','compaction') THEN "+compactStatus+@"
                 ELSE "+data+" END,"+TimeColumn+",rollout_ordinal,completed_at_ms";
         }
+        // Rotated rollouts end in -<chat UUID>_<history UUID>.jsonl[.zst].
+        // Only the history tables use the second ID. Never open the path or
+        // follow a reference to another chat (including archived chats).
+        static readonly Regex SegmentFile=new Regex(
+            @"(?:^|[\\/])rollout-[^\\/]+-(?<chat>[0-9a-f-]{36})_(?<segment>[0-9a-f-]{36})\.jsonl(?:\.zst)?\z",
+            RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        string[] LatestTurn(ReadDb meta,ReadDb hist,string id,string path)
+        {
+            var original=hist.Query(latestTurn,id).FirstOrDefault();
+            if(String.IsNullOrEmpty(path) || path.IndexOf('_')<0) return original;
+            var match=SegmentFile.Match(path);
+            Guid segment;
+            if(!match.Success || !String.Equals(match.Groups["chat"].Value,id,StringComparison.OrdinalIgnoreCase) ||
+                !Guid.TryParseExact(match.Groups["segment"].Value,"D",out segment)) return original;
+            string historyId=segment.ToString("D");
+            if(historyId==id || meta.Query("SELECT 1 FROM threads WHERE id=?",historyId).Count!=0) return original;
+            var current=hist.Query(latestTurn,historyId).FirstOrDefault();
+            if(current==null) return original;
+            if(original==null) return current;
+            long start=Clock.Stamp(current[2]), previous=Clock.Stamp(original[2]);
+            if(start!=previous && start>0 && previous>0) return start>previous?current:original;
+            long currentOrdinal,originalOrdinal;
+            return long.TryParse(current[7],out currentOrdinal) && long.TryParse(original[7],out originalOrdinal)
+                && currentOrdinal<originalOrdinal ? original:current;
+        }
+
         // Cache only the text used by the overlay. A new event, completion, or
         // in-place revision forces a reread, even if the new text is identical.
         sealed class Update
@@ -183,9 +212,9 @@ namespace CodexFloat
             // The newest public event owns the row. Older timestamps are used only
             // to tell whether a pending response retry has already recovered.
             var head=history.Rows("SELECT item_type,"+TimeColumn+",rollout_ordinal,completed_at_ms,started_at_ms"+revision+
-                Recent+" AND item_type NOT IN ('functionCallOutput','hookPrompt') "+order+"LIMIT 1",e.Id,e.Turn).FirstOrDefault();
+                Recent+" AND item_type NOT IN ('functionCallOutput','hookPrompt') "+order+"LIMIT 1",e.HistoryId,e.Turn).FirstOrDefault();
             if(head==null) return new Update();
-            string token=Loc.Code+"|"+String.Join("|",head)+"|"+e.State;
+            string token=Loc.Code+"|"+e.HistoryId+"|"+String.Join("|",head)+"|"+e.State;
             Update old;
             if(cache.TryGetValue(e.Key,out old) && old.Token==token && (!live || !historyChanged) &&
                 Clock.Now-old.Checked < (live?(revision==""?3000:15000):60000)) return old;
@@ -194,14 +223,14 @@ namespace CodexFloat
             if(live) {
                 var progress=history.Rows("SELECT max(stamp) FROM (SELECT coalesce(started_at_ms,completed_at_ms,created_at_ms) AS stamp"+
                     Recent+" AND item_type NOT IN ('userMessage','error','subAgentActivity','hookPrompt','streamError','retry','reconnecting','functionCallOutput') "+
-                    order+"LIMIT 24)",e.Id,e.Turn).FirstOrDefault();
+                    order+"LIMIT 24)",e.HistoryId,e.Turn).FirstOrDefault();
                 if(progress!=null) u.Progress=Clock.Stamp(progress[0]);
             }
             bool isError=type=="error" || type=="streamError" || type=="retry" || type=="reconnecting";
             if(e.State==Kind.Failed && !isError) return u;
             if(type!="reasoning") {
                 var raw=history.Rows("SELECT "+payload+Recent+" AND rollout_ordinal=CAST(? AS INTEGER) LIMIT 1",
-                    e.Id,e.Turn,head[2]).FirstOrDefault();
+                    e.HistoryId,e.Turn,head[2]).FirstOrDefault();
                 if(raw!=null) {
                     string json=raw[1]??"{}";
                     bool? finished=Clock.Stamp(head[3])>0 ? true : live ? false : (bool?)null;
@@ -216,7 +245,7 @@ namespace CodexFloat
                 var candidates=history.Rows("SELECT "+payload+Recent+@"AND (item_type='userMessage'
                     OR (item_type='agentMessage' AND item_json LIKE '%""questions""%[%')
                     OR item_type IN ('requestUserInput','userInputRequest','permissionRequest','approvalRequest'))
-                    ORDER BY rollout_ordinal DESC LIMIT 32",e.Id,e.Turn);
+                    ORDER BY rollout_ordinal DESC LIMIT 32",e.HistoryId,e.Turn);
                 foreach(var row in candidates) {
                     if(row[0]=="userMessage") break;
                     u.Question=Preview.Waiting(row[0],row[1]??"{}");
@@ -276,15 +305,15 @@ namespace CodexFloat
             var list=new List<Entry>();
             using(var meta=new ReadDb(Locate("state")))
             using(var hist=new ReadDb(Locate("thread_history"))) {
-                Prepare(hist);
+                Prepare(meta,hist);
                 var threads=meta.Query(@"SELECT t.id,substr(coalesce(nullif(t.name,''),nullif(t.title,''),t.preview),1,512),
                       t.updated_at_ms,r.first_unread_turn,
-                      coalesce(nullif(t.name,''),nullif(t.title,'')) IS NULL
+                      coalesce(nullif(t.name,''),nullif(t.title,'')) IS NULL,"+rolloutPath+@"
                     FROM threads t LEFT JOIN thread_read_receipts r ON r.thread_id=t.id
                     WHERE "+Filter+@" AND (t.updated_at_ms>=CAST(? AS INTEGER) OR r.first_unread_turn IS NOT NULL)
                     ORDER BY t.updated_at_ms DESC",(Clock.Now-Clock.Day).ToString());
                 foreach(var t in threads) {
-                    var turn=hist.Query(latestTurn,t[0]).FirstOrDefault();
+                    var turn=LatestTurn(meta,hist,t[0],t[5]);
                     if(turn==null) continue;
                     long started=Clock.Stamp(turn[2]), end=Clock.Stamp(turn[3]);
                     bool unread=!String.IsNullOrWhiteSpace(t[3]), live=false;
@@ -301,7 +330,7 @@ namespace CodexFloat
                         case "completed": if(!unread) continue; kind=Kind.Unread; break;
                         default: continue;
                     }
-                    var e=new Entry{Id=t[0],Turn=turn[0],Title=Preview.SingleLine(t[1]),TitleFromPreview=t[4]=="1",State=kind,Started=started,
+                    var e=new Entry{Id=t[0],HistoryId=turn[6],Turn=turn[0],Title=Preview.SingleLine(t[1]),TitleFromPreview=t[4]=="1",State=kind,Started=started,
                         Updated=live?Math.Max(started,Clock.Stamp(t[2])):end>0?end:Clock.Stamp(t[2])};
                     if(kind==Kind.Unread) long.TryParse(turn[5],out e.DurationMs);
                     if(String.IsNullOrWhiteSpace(e.Title)) e.Title=Loc.T("Untitled chat");

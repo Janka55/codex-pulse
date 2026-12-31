@@ -213,6 +213,26 @@ internal static class FeedTests
         }
     }
 
+    static void SegmentChecks(string root)
+    {
+        string dir=Path.Combine(root,"segments"), local=Path.Combine(root,"segment-local");
+        Directory.CreateDirectory(local);
+        Stamp(local,30,"PermissionRequest");
+        var feed=new Feed(dir,local);
+        var rows=feed.Read().ToDictionary(e=>e.Id);
+        Func<int,Entry> row=n=>rows.ContainsKey(Id(n)) ? rows[Id(n)] : new Entry();
+        Test(row(1).Turn==Turn(1) && row(1).Detail=="pytest -q" && row(1).State==Kind.Active,
+            "live continuation wins over an old completed turn and keeps the original chat ID");
+        Test(row(7).State==Kind.Waiting,"pending question in a continuation");
+        Test(row(30).State==Kind.Approval,"approval marker uses original chat ID");
+        Test(row(37).State==Kind.Unread && row(37).Detail=="最终答复","compressed continuation with no original history");
+        Test(row(44).Detail=="正在压缩上下文" && row(51).Disconnected,"log signals use original chat ID");
+        Test(row(60).State==Kind.Quota,"error item comes from continuation");
+        Test(row(2).Detail=="核对截图" && row(36).Turn==Turn(36),"fall back if segment is empty or older");
+        Test(row(8).Turn==Turn(8) && !rows.ContainsKey(Id(4)),"ignore mismatched or independently owned history");
+        Test(rows.Count==53 && !rows.ContainsKey(Id(5001)),"one row per logical chat");
+    }
+
     static void ChangeChecks(string root)
     {
         string dir=Path.Combine(root,"next"), local=Path.Combine(root,"observer");
@@ -270,6 +290,7 @@ internal static class FeedTests
         Loc.Set("zh-CN"); // This fixture also checks that user text survives unchanged.
         PagerTests();
         NewChatChecks(args[0]);
+        SegmentChecks(args[0]);
         FeedChecks(args[0]);
         ChangeChecks(args[0]);
         if(args[1]=="live") Probe();
